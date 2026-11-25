@@ -1,0 +1,138 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Damas · en tiempo real</p>
+    <h1 class="sub-header-title">{{ game?.status === 'active' ? (isMyTurn ? 'Tu turno' : 'Turno rival') : 'Damas' }}</h1>
+  </div>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <!-- No game: search or join -->
+  <div class="lobby" *ngIf="!loading && !game">
+    <ion-button expand="block" [disabled]="busy" (click)="search()">Buscar oponente</ion-button>
+    <ion-button expand="block" fill="outline" [disabled]="busy" (click)="playAi()">Jugar contra la IA</ion-button>
+
+    <ng-container *ngIf="openGames.length">
+      <p class="section-label">Partidas abiertas</p>
+      <div class="player-list">
+        <div class="player-row" *ngFor="let g of openGames">
+          <div class="avatar" [style.background-image]="g.player1.avatar_url ? 'url(' + g.player1.avatar_url + ')' : null">
+            <span *ngIf="!g.player1.avatar_url">{{ initials(g.player1.name) }}</span>
+          </div>
+          <span>{{ g.player1.name }}</span>
+          <ion-button size="small" [disabled]="busy" (click)="joinGame(g)">Unirme</ion-button>
+        </div>
+      </div>
+    </ng-container>
+
+    <p class="hint-text" *ngIf="!openGames.length">Nadie está buscando rival ahora mismo. Sé el primero — el grupo recibirá un aviso.</p>
+  </div>
+
+  <!-- Searching -->
+  <div class="waiting-block" *ngIf="!loading && game?.status === 'searching'">
+    <ion-spinner></ion-spinner>
+    <p>Buscando oponente... el grupo ha recibido un aviso.</p>
+    <ion-button fill="outline" [disabled]="busy" (click)="cancelSearch()">Cancelar</ion-button>
+  </div>
+
+  <!-- Active / finished: board -->
+  <ng-container *ngIf="!loading && game && (game.status === 'active' || game.status === 'finished')">
+    <div class="match-header">
+      <div class="player-chip" [class.active]="!isMyTurn && game.status === 'active'">
+        <div class="avatar" [style.background-image]="opponent?.avatar_url ? 'url(' + opponent?.avatar_url + ')' : null">
+          <span *ngIf="!opponent?.avatar_url">{{ opponent ? initials(opponent.name) : '?' }}</span>
+        </div>
+        <span>{{ opponent?.name }}</span>
+      </div>
+      <span class="vs">vs</span>
+      <div class="player-chip me" [class.active]="isMyTurn && game.status === 'active'">
+        <span>Tú</span>
+      </div>
+    </div>
+
+    <div class="turn-bar" *ngIf="game.status === 'active'">
+      <span class="countdown" [class.low]="remainingSeconds !== null && remainingSeconds <= 10">{{ remainingSeconds }}s</span>
+      <ion-button size="small" fill="clear" color="danger" [disabled]="busy" (click)="resign()">Rendirse</ion-button>
+    </div>
+
+    <div class="board">
+      <div class="board-row" *ngFor="let row of rowOrder">
+        <button
+          *ngFor="let col of colOrder"
+          class="cell"
+          [class.dark]="isDark(row, col)"
+          [class.selected]="isSelected(row, col)"
+          [class.target]="isTarget(row, col)"
+          (click)="cellClick(row, col)"
+        >
+          <div
+            class="piece"
+            *ngIf="boardPiece(row, col)"
+            [class.p1]="pieceOwner(boardPiece(row, col)) === 1"
+            [class.p2]="pieceOwner(boardPiece(row, col)) === 2"
+            [class.king]="isKingPiece(boardPiece(row, col))"
+          ></div>
+        </button>
+      </div>
+
+      <!-- Ghost piece: slides from source to destination cell during a move -->
+      <div
+        class="ghost-piece"
+        *ngIf="movingPiece as mp"
+        [class.p1]="pieceOwner(mp.piece) === 1"
+        [class.p2]="pieceOwner(mp.piece) === 2"
+        [class.king]="isKingPiece(mp.piece)"
+        [style.top.%]="displayRow(mp.pos.row) * 12.5"
+        [style.left.%]="displayCol(mp.pos.col) * 12.5"
+      ></div>
+
+      <div
+        class="capture-flash"
+        *ngIf="captureFlashCell as cf"
+        [style.top.%]="displayRow(cf.row) * 12.5"
+        [style.left.%]="displayCol(cf.col) * 12.5"
+      >
+        <span class="spark" *ngFor="let n of [0, 1, 2, 3, 4, 5]" [style.--i]="n"></span>
+      </div>
+
+      <div
+        class="promote-flash"
+        *ngIf="promoteFlashCell as pf"
+        [style.top.%]="displayRow(pf.row) * 12.5"
+        [style.left.%]="displayCol(pf.col) * 12.5"
+      ></div>
+    </div>
+
+    <div class="result-banner" *ngIf="game.status === 'finished'" [class.win-banner]="iWon" [class.lose-banner]="!iWon">
+      <p class="outcome">{{ iWon ? '¡Has ganado! +5 karma' : 'Has perdido' }}</p>
+      <ion-button expand="block" (click)="playAgain()">Buscar otra partida</ion-button>
+    </div>
+  </ng-container>
+
+  <div class="confetti-layer" *ngIf="confetti.length">
+    <span
+      class="confetti-piece"
+      *ngFor="let c of confetti"
+      [style.left.%]="c.left"
+      [style.animation-delay.ms]="c.delay"
+      [style.animation-duration.ms]="c.duration"
+      [style.background]="c.color"
+      [style.transform]="'rotate(' + c.rotate + 'deg)'"
+    ></span>
+  </div>
+
+  <p class="hint-text" *ngIf="!loading && game && game.status === 'active'">
+    Damas españolas: capturas obligatorias (si puedes comer, tienes que comer, y con el máximo de fichas posible).
+    Las fichas normales solo se mueven y comen hacia adelante; las damas coronadas vuelan: se mueven y comen a
+    distancia en cualquier diagonal.
+  </p>
+</ion-content>

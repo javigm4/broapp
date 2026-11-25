@@ -1,0 +1,30 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Verifica tu email</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="ion-text-center">
+    <ion-icon name="mail-outline" class="big-icon"></ion-icon>
+
+    <p>
+      Te hemos enviado un enlace de verificación a
+      <strong>{{ email }}</strong
+      >. Haz clic en él para poder usar la app.
+    </p>
+    <p class="hint">Si no lo ves, revisa también la carpeta de spam.</p>
+
+    <ion-button expand="block" [disabled]="checking" (click)="checkAgain()">
+      <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+      {{ checking ? 'Comprobando...' : 'Ya he verificado, continuar' }}
+    </ion-button>
+
+    <ion-button expand="block" fill="outline" [disabled]="resending" (click)="resend()">
+      <ion-icon slot="start" name="refresh-outline"></ion-icon>
+      {{ resending ? 'Enviando...' : 'Reenviar enlace' }}
+    </ion-button>
+
+    <ion-button expand="block" fill="clear" color="medium" (click)="logout()">Cerrar sesión</ion-button>
+  </div>
+</ion-content>

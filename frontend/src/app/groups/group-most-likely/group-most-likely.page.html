@@ -1,0 +1,37 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+    <ion-buttons slot="end">
+      <ion-button class="header-icon-button" (click)="toggleRules()">
+        <ion-icon slot="icon-only" name="help-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Quién es más probable</p>
+    <h1 class="sub-header-title">Ronda {{ round + 1 }}</h1>
+  </div>
+
+  <div class="rules-card" *ngIf="showRules">
+    <p class="section-label">Cómo se juega</p>
+    <p>Se lee la pregunta en voz alta. A la de tres, todos señalan a la vez a quién creen que le pega más.</p>
+    <p>Gana (o pierde, según lo que hayáis pactado) quien reciba más votos. Sin trampas, ¡todos a la vez!</p>
+    <p class="rules-note">Cada 10 preguntas subís de ronda — es solo para llevar la cuenta, no cambia nada del juego.</p>
+  </div>
+
+  <p class="deck-progress">Pregunta {{ (cardIndex % 35) + 1 }}</p>
+
+  <div class="card-stage">
+    <div class="party-card" [class.deal-anim]="dealing">
+      <p class="card-text">{{ card }}</p>
+    </div>
+  </div>
+
+  <ion-button expand="block" (click)="next()">Siguiente pregunta</ion-button>
+  <p class="hint-text">Todos señalan a la vez a quién creen que le pega más. Cada 10 preguntas subís de ronda.</p>
+</ion-content>

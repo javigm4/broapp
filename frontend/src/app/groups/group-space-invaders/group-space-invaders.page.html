@@ -1,0 +1,39 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding" (window:keydown)="onKeydown($event)" (window:keyup)="onKeyup($event)">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Space Invaders · {{ karmaEarned }} karma esta partida</p>
+    <h1 class="sub-header-title">Oleada {{ wave }}</h1>
+  </div>
+
+  <div class="score-row">
+    <span>Puntos: <strong>{{ score }}</strong></span>
+    <span class="lives">
+      <ion-icon *ngFor="let life of [1, 2, 3]" [name]="life <= lives ? 'heart' : 'heart-outline'"></ion-icon>
+    </span>
+    <span>Récord: <strong>{{ best }}</strong></span>
+  </div>
+
+  <div
+    class="board-wrap"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+  >
+    <canvas #board width="320" height="460"></canvas>
+    <div class="crt-overlay"></div>
+
+    <div class="board-overlay" *ngIf="!running">
+      <p class="overlay-title" *ngIf="gameOver">Invasión repelida · Oleada {{ wave }} · {{ score }} puntos</p>
+      <p class="overlay-title" *ngIf="!gameOver && !score">Arrastra para moverte. Disparo automático.</p>
+      <ion-button (click)="start()">{{ gameOver ? 'Reintentar' : 'Empezar' }}</ion-button>
+    </div>
+  </div>
+
+  <p class="hint-text">Es infinito: cada oleada es más rápida y dispara más. Ganas 1 karma por cada oleada que superes.</p>
+</ion-content>

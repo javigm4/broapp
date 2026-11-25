@@ -1,0 +1,93 @@
+.chat-content {
+  --padding-bottom: 12px;
+}
+
+.empty-hint {
+  color: var(--muted);
+}
+
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px;
+}
+
+.chat-bubble {
+  align-self: flex-start;
+  max-width: 78%;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+
+  &.mine {
+    align-self: flex-end;
+    background: var(--lime);
+    color: var(--on-accent);
+    border-color: var(--lime);
+
+    .chat-time {
+      color: rgba(17, 17, 16, 0.6);
+    }
+  }
+}
+
+.chat-author {
+  margin: 0 0 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--lime);
+}
+
+.chat-body {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.chat-time {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.chat-footer {
+  --background: var(--bg);
+  border-top: 1.5px solid var(--line);
+}
+
+.chat-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+
+  ion-textarea {
+    flex: 1;
+    --background: var(--card);
+    --color: var(--text);
+    --placeholder-color: var(--muted);
+    --padding-start: 12px;
+    --padding-end: 12px;
+    --padding-top: 10px;
+    --padding-bottom: 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    max-height: 120px;
+  }
+
+  ion-button {
+    flex: 0 0 auto;
+    margin: 0;
+    --border-radius: 50%;
+    width: 44px;
+    height: 44px;
+  }
+}

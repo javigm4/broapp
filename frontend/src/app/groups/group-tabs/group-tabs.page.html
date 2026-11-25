@@ -1,0 +1,36 @@
+<div class="group-shell" [class.has-wallpaper]="wallpaperUrl$ | async">
+  <div
+    class="group-wallpaper"
+    *ngIf="wallpaperUrl$ | async as url"
+    [style.background-image]="'url(' + url + ')'"
+  ></div>
+
+  <ion-tabs>
+    <ion-tab-bar slot="bottom">
+      <ion-tab-button tab="feed" [href]="'/groups/' + groupId + '/feed'">
+        <ion-icon name="newspaper-outline"></ion-icon>
+        <ion-label>Feed</ion-label>
+      </ion-tab-button>
+      <ion-tab-button tab="counters" [href]="'/groups/' + groupId + '/counters'">
+        <ion-icon name="stats-chart-outline"></ion-icon>
+        <ion-label>Contadores</ion-label>
+      </ion-tab-button>
+      <ion-tab-button tab="planes" [href]="'/groups/' + groupId + '/planes'">
+        <ion-icon name="calendar-outline"></ion-icon>
+        <ion-label>Planes</ion-label>
+      </ion-tab-button>
+      <ion-tab-button tab="seguridad" [href]="'/groups/' + groupId + '/seguridad'">
+        <ion-icon name="shield-checkmark-outline"></ion-icon>
+        <ion-label>Seguridad</ion-label>
+      </ion-tab-button>
+      <ion-tab-button tab="album" [href]="'/groups/' + groupId + '/album'">
+        <ion-icon name="images-outline"></ion-icon>
+        <ion-label>Álbum</ion-label>
+      </ion-tab-button>
+      <ion-tab-button tab="mas" [href]="'/groups/' + groupId + '/mas'">
+        <ion-icon name="ellipsis-horizontal-outline"></ion-icon>
+        <ion-label>Más</ion-label>
+      </ion-tab-button>
+    </ion-tab-bar>
+  </ion-tabs>
+</div>

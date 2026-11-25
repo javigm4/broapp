@@ -1,0 +1,361 @@
+.bet-form {
+  max-width: 320px;
+}
+
+@keyframes dealCard {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) rotate(-8deg) scale(0.7);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(4px) rotate(2deg) scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bannerPop {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes glowPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(212, 255, 58, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(212, 255, 58, 0);
+  }
+}
+
+@keyframes shakeX {
+  10%,
+  90% {
+    transform: translateX(-2px);
+  }
+  20%,
+  80% {
+    transform: translateX(4px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-8px);
+  }
+  40%,
+  60% {
+    transform: translateX(8px);
+  }
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 8px;
+}
+
+.hand-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 0 8px;
+}
+
+.cards {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+
+  .card:nth-child(2) {
+    animation-delay: 90ms;
+  }
+
+  .card:nth-child(3) {
+    animation-delay: 180ms;
+  }
+
+  .card:nth-child(4) {
+    animation-delay: 270ms;
+  }
+
+  .card:nth-child(n + 5) {
+    animation-delay: 360ms;
+  }
+}
+
+.card {
+  width: 52px;
+  height: 74px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text);
+  box-shadow: 2px 2px 0 var(--line);
+  animation: dealCard 380ms cubic-bezier(0.2, 0.8, 0.3, 1.1) both;
+
+  .suit {
+    font-size: 18px;
+    margin-top: 2px;
+  }
+
+  &.red {
+    color: #c42b00;
+  }
+
+  &.face-down {
+    background: repeating-linear-gradient(45deg, var(--line), var(--line) 4px, var(--card) 4px, var(--card) 8px);
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+
+  ion-button {
+    flex: 1;
+  }
+}
+
+.result-banner {
+  text-align: center;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  animation: bannerPop 320ms cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+
+  &.win-banner {
+    animation:
+      bannerPop 320ms cubic-bezier(0.2, 0.8, 0.3, 1.2) both,
+      glowPulse 1400ms ease-out 320ms 2;
+    border-color: var(--lime);
+  }
+
+  &.lose-banner {
+    animation:
+      bannerPop 320ms cubic-bezier(0.2, 0.8, 0.3, 1.2) both,
+      shakeX 420ms ease-in-out 320ms 1;
+    border-color: var(--orange);
+  }
+
+  .outcome {
+    font-weight: 800;
+    font-size: 1.2em;
+    margin: 0 0 4px;
+  }
+
+  .payout {
+    font-family: var(--font-mono);
+    font-size: 1.4em;
+    font-weight: 700;
+    margin: 0 0 14px;
+
+    &.positive {
+      color: var(--lime);
+    }
+
+    &.negative {
+      color: var(--orange);
+    }
+  }
+}
+
+.hint-text {
+  color: var(--orange);
+  font-size: 0.85em;
+  margin-top: 8px;
+}
+
+.multiplayer-toggle {
+  --background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  margin: 12px 0 16px;
+
+  p {
+    color: var(--muted);
+    font-size: 0.8em;
+    margin: 2px 0 0;
+  }
+}
+
+.lobby-status {
+  color: var(--muted);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+}
+
+.waiting-room {
+  max-width: 380px;
+  margin: 0 auto;
+  padding: 4px 0 16px;
+}
+
+.spectator-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.spectator-avatar {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--bg);
+  border: 2px solid var(--lime);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--muted);
+  box-shadow: 0 0 0 3px rgba(212, 255, 58, 0.18);
+}
+
+.waiting-title {
+  font-weight: 800;
+  font-size: 1.1em;
+  margin: 0;
+}
+
+.live-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--orange);
+  font-family: var(--font-mono);
+  font-size: 0.75em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 2px 0 0;
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--orange);
+    animation: livePulse 1.2s ease-in-out infinite;
+  }
+}
+
+.turn-clock {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.95em;
+  color: var(--muted);
+
+  &.low {
+    color: var(--orange);
+    animation: clockBlink 0.6s ease-in-out infinite;
+  }
+}
+
+.spectator-header .turn-clock {
+  margin-left: auto;
+}
+
+.own-clock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+}
+
+@keyframes clockBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes livePulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+}
+
+.queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+  text-align: left;
+}
+
+.queue-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  font-weight: 600;
+  opacity: 0.7;
+
+  &.me {
+    opacity: 1;
+    border-color: var(--lime);
+  }
+}
+
+.queue-num {
+  font-family: var(--font-mono);
+  color: var(--muted);
+  font-size: 0.8em;
+  min-width: 16px;
+}
+
+.queue-row .avatar {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--bg);
+  border: 1.5px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}

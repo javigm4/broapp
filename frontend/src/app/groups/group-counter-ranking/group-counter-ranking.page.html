@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Ranking</p>
+    <h1 class="sub-header-title">{{ counterName }}</h1>
+  </div>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <div *ngIf="!loading && !series.length" class="ion-text-center ion-padding empty-hint">
+    <p>Todavía no hay nada registrado en este contador.</p>
+  </div>
+
+  <div class="chart-card" *ngIf="!loading && series.length">
+    <svg [attr.viewBox]="'0 0 ' + chartWidth + ' ' + chartHeight" class="chart-svg">
+      <line
+        *ngFor="let g of gridLines"
+        [attr.x1]="24"
+        [attr.x2]="chartWidth - 24"
+        [attr.y1]="24 + (chartHeight - 48) * (1 - g)"
+        [attr.y2]="24 + (chartHeight - 48) * (1 - g)"
+        class="grid-line"
+      />
+      <path *ngFor="let s of series" [attr.d]="s.path" class="chart-line" [attr.stroke]="s.color" fill="none" />
+      <circle *ngFor="let s of series" [attr.cx]="s.labelX" [attr.cy]="s.labelY" r="3" [attr.fill]="s.color" />
+    </svg>
+
+    <div class="chart-legend">
+      <div class="legend-item" *ngFor="let row of ranking">
+        <span class="legend-dot" [style.background]="row.color"></span>
+        <span class="legend-name">{{ row.name }}</span>
+        <span class="legend-total">{{ row.total }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-card" *ngIf="!loading && ranking.length">
+    <div class="settings-row" *ngFor="let row of ranking; let i = index">
+      <span class="rank-number">#{{ i + 1 }}</span>
+      <div
+        class="settings-row-icon"
+        [style.background]="row.avatarUrl ? null : row.color"
+        [style.background-image]="row.avatarUrl ? 'url(' + row.avatarUrl + ')' : null"
+        [style.color]="'var(--on-accent)'"
+        [style.border]="'1.5px solid ' + row.color"
+      >
+        <span *ngIf="!row.avatarUrl">{{ row.name.charAt(0) }}</span>
+      </div>
+      <div class="settings-row-body">
+        <p class="settings-row-title">{{ row.name }}</p>
+      </div>
+      <div class="settings-row-trailing">{{ row.total }}</div>
+    </div>
+  </div>
+</ion-content>

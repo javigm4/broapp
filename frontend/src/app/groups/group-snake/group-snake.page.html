@@ -1,0 +1,44 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="snake-content" (window:keydown)="onKeydown($event)">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Snake · {{ karmaEarned }} karma esta partida</p>
+    <h1 class="sub-header-title">Nivel {{ level }}</h1>
+  </div>
+
+  <div class="score-row">
+    <span>Puntos: <strong>{{ score }}</strong></span>
+    <span>Récord: <strong>{{ best }}</strong></span>
+  </div>
+
+  <div class="board-wrap" [class.shake]="gameOver">
+    <canvas #board width="288" height="288"></canvas>
+
+    <div class="board-overlay" *ngIf="!running">
+      <p class="overlay-title" *ngIf="gameOver">¡Choque! Nivel {{ level }} · {{ score }} puntos</p>
+      <p class="overlay-title" *ngIf="!gameOver && !score">Desliza o usa las flechas</p>
+      <ion-button (click)="start()">{{ gameOver ? 'Reintentar' : 'Empezar' }}</ion-button>
+    </div>
+  </div>
+
+  <div class="joystick-wrap">
+    <div
+      class="joystick-base"
+      #joystickBase
+      (pointerdown)="onStickDown($event)"
+      (pointermove)="onStickMove($event)"
+      (pointerup)="onStickUp($event)"
+      (pointercancel)="onStickUp($event)"
+    >
+      <div class="joystick-knob" [style.transform]="'translate(' + stickX + 'px,' + stickY + 'px)'"></div>
+    </div>
+  </div>
+
+  <p class="hint-text">Cada 5 puntos subes de nivel y ganas 2 karma.</p>
+</ion-content>

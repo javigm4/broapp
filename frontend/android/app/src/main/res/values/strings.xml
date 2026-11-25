@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BroApp</string>
+    <string name="title_activity_main">BroApp</string>
+    <string name="package_name">com.broapp.app</string>
+    <string name="custom_url_scheme">com.broapp.app</string>
+    <string name="capacitor_background_geolocation_notification_channel_name">Ubicación en segundo plano</string>
+</resources>

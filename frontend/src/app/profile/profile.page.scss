@@ -1,0 +1,13 @@
+.avatar {
+  background-color: var(--card);
+  color: var(--muted);
+  font-size: 32px;
+  border-radius: 50%;
+  transform: none;
+  box-shadow: none;
+  border: 1.5px solid var(--line);
+}
+
+.settings-row-subtitle.warn {
+  color: var(--orange);
+}

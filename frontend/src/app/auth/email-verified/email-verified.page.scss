@@ -1,0 +1,12 @@
+.big-icon {
+  font-size: 64px;
+  margin: 24px 0;
+
+  &.ok {
+    color: var(--ion-color-success, #2dd36f);
+  }
+
+  &.error {
+    color: var(--ion-color-danger, #eb445a);
+  }
+}

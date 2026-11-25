@@ -1,0 +1,67 @@
+.archive-content {
+  --padding-start: 0;
+  --padding-end: 0;
+}
+
+.post-card {
+  --background: var(--card);
+  margin: 0;
+  border-top: 1.5px solid var(--line);
+  border-bottom: 0;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+  box-shadow: none;
+
+  ion-card-header,
+  ion-card-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  &.confession {
+    border-top-color: var(--broapp-orange);
+  }
+}
+
+.confession-badge {
+  margin-bottom: 6px;
+
+  ion-icon {
+    vertical-align: middle;
+    margin-right: 4px;
+  }
+}
+
+.post-body {
+  white-space: pre-wrap;
+}
+
+.post-image {
+  width: 100%;
+  border-radius: 10px;
+  margin: 6px 0;
+}
+
+.post-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.likers-summary {
+  font-size: 0.8em;
+  color: var(--broapp-text-muted);
+  margin: 4px 0 0;
+  cursor: pointer;
+}
+
+.comments {
+  margin-top: 8px;
+  font-size: 0.9em;
+
+  .comment {
+    padding: 4px 0;
+  }
+}

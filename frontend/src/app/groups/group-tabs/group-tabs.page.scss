@@ -1,0 +1,82 @@
+.group-shell {
+	height: 100%;
+}
+
+.group-wallpaper {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-size: cover;
+	background-position: center;
+	filter: grayscale(0.5) brightness(0.6);
+
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: var(--bg);
+		opacity: 0.6;
+	}
+}
+
+.has-wallpaper {
+	::ng-deep ion-content {
+		--background: transparent;
+	}
+
+	/* Keeps the photo from "peeking" under short pages — the grain/flat bg
+	   still shows through everywhere content doesn't reach, just dimmer. */
+	min-height: 100%;
+}
+
+.has-wallpaper ion-tab-bar {
+	--background: var(--card);
+}
+
+ion-tab-bar {
+	--background: var(--card);
+	margin: 0 10px 22px;
+	border: 1.5px solid var(--line);
+	border-radius: 22px;
+	height: 64px;
+	padding: 6px 4px;
+}
+
+ion-tab-button {
+	--color: var(--muted);
+	--color-selected: var(--text);
+	--background: transparent;
+	--background-focused: transparent;
+	position: relative;
+
+	ion-icon {
+		font-size: 20px;
+	}
+
+	ion-label {
+		font-family: var(--font-mono);
+		font-size: 9px;
+		text-transform: uppercase;
+		letter-spacing: 0.3px;
+		margin-top: 4px;
+	}
+
+	&.tab-selected {
+		--color-selected: var(--on-accent);
+
+		ion-icon,
+		ion-label {
+			position: relative;
+			z-index: 1;
+		}
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 6px 4px;
+			background: var(--lime);
+			border-radius: 16px;
+		}
+	}
+}

@@ -1,0 +1,19 @@
+.create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid var(--broapp-border);
+}
+
+.fine-card {
+  border: 1.5px solid var(--broapp-border);
+  border-radius: 14px;
+}
+
+.fine-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}

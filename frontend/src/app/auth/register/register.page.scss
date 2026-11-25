@@ -1,0 +1,19 @@
+.terms-item {
+  --padding-start: 0;
+  margin-top: 12px;
+
+  ion-checkbox {
+    margin-right: 10px;
+    align-self: flex-start;
+    margin-top: 2px;
+  }
+}
+
+.terms-label {
+  font-size: 0.85em;
+  white-space: normal;
+
+  a {
+    color: var(--ion-color-primary);
+  }
+}

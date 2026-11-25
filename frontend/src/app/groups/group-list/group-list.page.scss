@@ -1,0 +1,131 @@
+.streak-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin: 0 0 14px;
+  border-radius: 18px;
+  border: 1.5px solid var(--orange);
+  background: var(--card);
+  box-shadow: 0 0 0 0 rgba(255, 140, 0, 0);
+  transition: box-shadow 300ms;
+
+  &.claimed {
+    border-color: var(--line);
+    opacity: 0.8;
+  }
+}
+
+.streak-flame {
+  font-size: 1.8em;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+
+.streak-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.streak-title {
+  margin: 0;
+  font-weight: 800;
+  font-size: 0.95em;
+}
+
+.streak-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.78em;
+  color: var(--muted);
+}
+
+.streak-check {
+  flex: 0 0 auto;
+  font-size: 1.4em;
+  color: var(--lime);
+}
+
+.group-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.group-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.group-avatar {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1.1em;
+  color: var(--on-accent);
+
+  &.pastel-blue {
+    background-color: var(--pastel-blue);
+  }
+
+  &.pastel-pink {
+    background-color: var(--pastel-pink);
+  }
+
+  &.pastel-yellow {
+    background-color: var(--pastel-yellow);
+  }
+
+  &.pastel-green {
+    background-color: var(--pastel-green);
+  }
+
+  &.pastel-violet {
+    background-color: var(--pastel-violet);
+  }
+}
+
+.group-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.group-name {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.group-meta {
+  margin: 3px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.75em;
+  color: var(--muted);
+}
+
+.group-chevron {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 1.1em;
+}

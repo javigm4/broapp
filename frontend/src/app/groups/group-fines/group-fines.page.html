@@ -1,0 +1,67 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Multas</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="toggleCreateForm()">
+        <ion-icon [name]="showCreateForm ? 'close' : 'add'"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="create-form" *ngIf="showCreateForm">
+    <ion-item>
+      <ion-label>A quién</ion-label>
+      <ion-select [(ngModel)]="newUserId" placeholder="Elige un miembro">
+        <ion-select-option *ngFor="let member of members" [value]="member.id">
+          {{ member.pivot.nickname || member.name }}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Motivo</ion-label>
+      <ion-input [(ngModel)]="newReason" placeholder="¿Por qué la multa?"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Prueba (URL, opcional)</ion-label>
+      <ion-input [(ngModel)]="newEvidenceUrl" placeholder="https://..."></ion-input>
+    </ion-item>
+
+    <ion-button expand="block" [disabled]="creating || !newUserId || !newReason.trim()" (click)="createFine()">
+      Poner multa
+    </ion-button>
+  </div>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <div *ngIf="!loading && !fines.length" class="ion-text-center ion-padding">
+    <p>No hay multas en este grupo. Todo el mundo se porta bien... de momento.</p>
+  </div>
+
+  <ion-card *ngFor="let fine of fines" class="fine-card">
+    <ion-card-header>
+      <ion-badge [color]="fine.status === 'anulada' ? 'medium' : fine.status === 'aceptada' ? 'success' : 'warning'">
+        {{ statusLabel(fine.status) }}
+      </ion-badge>
+      <ion-card-title>{{ fine.accused?.nickname || fine.accused?.name }}</ion-card-title>
+      <ion-card-subtitle>Puesta por {{ fine.accuser?.nickname || fine.accuser?.name }}</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <p>{{ fine.reason }}</p>
+      <a *ngIf="fine.evidence_url" [href]="fine.evidence_url" target="_blank">Ver prueba</a>
+
+      <div class="fine-actions" *ngIf="canRespond(fine)">
+        <ion-button size="small" (click)="accept(fine)">Aceptar</ion-button>
+        <ion-button size="small" fill="outline" (click)="appeal(fine)">Apelar</ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

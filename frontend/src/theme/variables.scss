@@ -1,0 +1,89 @@
+// For information on how to create your own theme, please refer to:
+// https://ionicframework.com/docs/theming/
+
+// BroApp — "papel y tinta", zine/brutalista suave, modo oscuro.
+// Estos tokens son fijos por especificación de producto, no improvisar otra dirección.
+:root {
+  // --- Tokens canónicos ---
+  --bg: #111110;
+  --grain: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0/4px 4px;
+  --card: #1c1b19;
+  --line: #3a3833;
+  --text: #f1eee7;
+  --muted: #a39e93;
+  --lime: #d4ff3a;
+  --orange: #ff5b24;
+  --danger: #e8360b;
+  --on-accent: #111110;
+
+  // Pasteles (avatares/categorías) — texto encima siempre --on-accent.
+  --pastel-blue: #9ed8e8;
+  --pastel-pink: #ffb4d6;
+  --pastel-yellow: #ffd84d;
+  --pastel-green: #b8e6b0;
+  --pastel-violet: #c9b8ff;
+
+  // Tipografía
+  --font-body: "Familjen Grotesk", sans-serif;
+  --font-serif: "Instrument Serif", serif;
+  --font-mono: "Space Mono", monospace;
+
+  // --- Alias históricos (--broapp-*) — todo el resto de la app sigue
+  // consumiendo estos nombres; cambiar solo los valores de arriba basta
+  // para repintar la app entera sin tocar cada componente. ---
+  --broapp-ink: var(--bg);
+  --broapp-ink-card: var(--card);
+  --broapp-ink-inset: var(--card);
+  --broapp-paper: var(--text);
+  --broapp-pink: var(--orange);
+  --broapp-violet: var(--pastel-violet);
+  --broapp-orange: var(--orange);
+  --broapp-lime: var(--lime);
+  --broapp-cyan: var(--pastel-blue);
+  --broapp-text: var(--text);
+  --broapp-text-muted: var(--muted);
+  --broapp-border: var(--line);
+
+  --ion-color-primary: var(--lime);
+  --ion-color-primary-rgb: 212, 255, 58;
+  --ion-color-primary-contrast: var(--on-accent);
+  --ion-color-primary-contrast-rgb: 17, 17, 16;
+  --ion-color-primary-shade: #bbe030;
+  --ion-color-primary-tint: #d9ff4d;
+
+  --ion-color-secondary: var(--orange);
+  --ion-color-secondary-rgb: 255, 91, 36;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #e04f1f;
+  --ion-color-secondary-tint: #ff6b3a;
+
+  --ion-color-tertiary: var(--orange);
+  --ion-color-tertiary-rgb: 255, 91, 36;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+
+  --ion-color-danger: var(--danger);
+  --ion-color-danger-rgb: 232, 54, 11;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #cc3009;
+  --ion-color-danger-tint: #ea4b25;
+
+  --ion-background-color: var(--bg);
+  --ion-background-color-rgb: 17, 17, 16;
+  --ion-text-color: var(--text);
+  --ion-text-color-rgb: 241, 238, 231;
+
+  --ion-card-background: var(--card);
+  --ion-toolbar-background: var(--bg);
+  --ion-item-background: transparent;
+  --ion-tab-bar-background: var(--card);
+  --ion-border-color: var(--line);
+
+  --ion-color-step-50: #1c1b19;
+  --ion-color-step-100: #232220;
+  --ion-color-step-150: #2a2926;
+  --ion-color-step-200: #3a3833;
+  --ion-color-step-950: #f1eee7;
+}

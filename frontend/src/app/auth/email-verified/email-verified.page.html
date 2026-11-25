@@ -1,0 +1,23 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Verificación de email</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="ion-text-center">
+    <ng-container *ngIf="ok">
+      <ion-icon name="checkmark-circle-outline" class="big-icon ok"></ion-icon>
+      <h2>¡Email verificado!</h2>
+      <p>Ya puedes volver a la app.</p>
+    </ng-container>
+
+    <ng-container *ngIf="!ok">
+      <ion-icon name="alert-circle-outline" class="big-icon error"></ion-icon>
+      <h2>Enlace no válido</h2>
+      <p>Este enlace no es correcto o ha caducado. Pide uno nuevo desde la app.</p>
+    </ng-container>
+
+    <ion-button expand="block" (click)="continue()">Continuar</ion-button>
+  </div>
+</ion-content>

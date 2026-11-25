@@ -1,0 +1,24 @@
+.auth-content {
+  --padding-start: 20px;
+  --padding-end: 20px;
+  --padding-top: max(48px, env(safe-area-inset-top) + 24px);
+}
+
+.auth-hero {
+  text-align: center;
+  margin-bottom: 28px;
+
+  .sub-header-title {
+    font-size: 44px;
+  }
+}
+
+.auth-tagline {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.95em;
+}
+
+.auth-form {
+  margin-bottom: 8px;
+}

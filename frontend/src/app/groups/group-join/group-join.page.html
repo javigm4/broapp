@@ -1,0 +1,25 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/groups"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Unirse a un grupo</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div *ngIf="needsAuth" class="ion-text-center">
+    <p>Te han invitado a un grupo en BroApp. Inicia sesión o crea una cuenta para unirte — el código ya está guardado.</p>
+    <ion-button expand="block" routerLink="/auth/login">Iniciar sesión</ion-button>
+    <ion-button expand="block" fill="outline" routerLink="/auth/register">Crear cuenta</ion-button>
+  </div>
+
+  <form *ngIf="!needsAuth" [formGroup]="form" (ngSubmit)="submit()">
+    <ion-item>
+      <ion-label position="stacked">Código de invitación</ion-label>
+      <ion-input formControlName="code" style="text-transform: uppercase"></ion-input>
+    </ion-item>
+
+    <ion-button expand="block" type="submit" class="ion-margin-top">Unirme</ion-button>
+  </form>
+</ion-content>

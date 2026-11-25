@@ -1,0 +1,62 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Mis grupos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/profile">
+        <ion-icon slot="icon-only" name="person-circle-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="logout()">Salir</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="streak-card" [class.claimed]="streakDoneToday">
+    <div class="streak-flame">🔥</div>
+    <div class="streak-body">
+      <p class="streak-title">Racha de {{ streak }} {{ streak === 1 ? 'día' : 'días' }}</p>
+      <p class="streak-subtitle" *ngIf="!streakDoneToday">Sube un post o una historia hoy para no perderla y ganar karma.</p>
+      <p class="streak-subtitle" *ngIf="streakDoneToday">Racha de hoy conseguida — vuelve a subir algo mañana.</p>
+    </div>
+    <ion-icon *ngIf="streakDoneToday" name="checkmark-circle-outline" class="streak-check"></ion-icon>
+  </div>
+
+  <div class="group-cards" *ngIf="groups.length; else empty">
+    <button class="group-card" *ngFor="let group of groups" (click)="openGroup(group)">
+      <div
+        class="group-avatar"
+        [class.has-image]="group.avatar_url"
+        [ngClass]="group.avatar_url || group.theme_color ? '' : pastelClass(group.id)"
+        [style.background]="!group.avatar_url && group.theme_color ? group.theme_color : null"
+        [style.background-image]="group.avatar_url ? 'url(' + group.avatar_url + ')' : null"
+      >
+        <span *ngIf="!group.avatar_url">{{ initials(group.name) }}</span>
+      </div>
+      <div class="group-info">
+        <p class="group-name">{{ group.name }}</p>
+        <p class="group-meta">{{ group.members_count }} {{ group.members_count === 1 ? 'miembro' : 'miembros' }}</p>
+      </div>
+      <ion-icon name="chevron-forward-outline" class="group-chevron"></ion-icon>
+    </button>
+  </div>
+
+  <ng-template #empty>
+    <div class="ion-text-center ion-padding" *ngIf="!loading">
+      <p>Todavía no estás en ningún grupo.</p>
+    </div>
+  </ng-template>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button>
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+    <ion-fab-list side="top">
+      <ion-fab-button routerLink="/groups/create">
+        <ion-icon name="people"></ion-icon>
+      </ion-fab-button>
+      <ion-fab-button routerLink="/groups/join">
+        <ion-icon name="key"></ion-icon>
+      </ion-fab-button>
+    </ion-fab-list>
+  </ion-fab>
+</ion-content>

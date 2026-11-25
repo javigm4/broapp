@@ -1,0 +1,47 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Contrato del grupo</ion-title>
+    <ion-buttons slot="end" *ngIf="isAdmin && hasContract && !editing">
+      <ion-button (click)="startEditing()">
+        <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <div *ngIf="!hasContract && !isAdmin" class="ion-text-center ion-padding">
+      <p>Este grupo todavía no tiene un contrato.</p>
+    </div>
+
+    <ng-container *ngIf="editing">
+      <ion-item>
+        <ion-textarea
+          [(ngModel)]="draft"
+          autoGrow="true"
+          rows="10"
+          placeholder="Normas del grupo, lo que se puede y no se puede hacer..."
+        ></ion-textarea>
+      </ion-item>
+      <ion-button expand="block" class="ion-margin-top" [disabled]="saving || !draft.trim()" (click)="save()">
+        Publicar contrato
+      </ion-button>
+    </ng-container>
+
+    <ng-container *ngIf="!editing && hasContract">
+      <p class="contract-body">{{ contract!.body }}</p>
+
+      <ion-button *ngIf="contract!.needs_acceptance" expand="block" class="ion-margin-top" (click)="accept()">
+        He leído y acepto
+      </ion-button>
+    </ng-container>
+  </ng-container>
+</ion-content>

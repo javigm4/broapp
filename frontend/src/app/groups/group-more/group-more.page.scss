@@ -1,0 +1,57 @@
+.premium-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 16px 8px;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--lime);
+  color: var(--on-accent);
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.premium-sticker {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  transform: rotate(6deg);
+  background: var(--bg);
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.premium-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.premium-benefit {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.premium-cta {
+  margin-left: auto;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 12px;
+  padding: 8px 14px;
+  background: var(--bg);
+  color: var(--lime);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.settings-row.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}

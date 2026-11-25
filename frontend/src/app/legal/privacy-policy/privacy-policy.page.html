@@ -1,0 +1,90 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/groups"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Política de privacidad</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding legal-content">
+  <p class="legal-updated">Última actualización: {{ updatedAt }}</p>
+
+  <p>
+    Esta política explica qué datos recoge BroApp, para qué los usamos y qué derechos tienes sobre ellos. Está
+    escrita en lenguaje llano, no es un documento legal redactado por un abogado — si la app crece mucho, se
+    revisará con asesoría profesional.
+  </p>
+
+  <h2>1. Quién trata tus datos</h2>
+  <p>
+    BroApp es una aplicación operada de forma independiente. Para cualquier duda sobre tus datos puedes escribir a
+    <a href="mailto:{{ contactEmail }}">{{ contactEmail }}</a>.
+  </p>
+
+  <h2>2. Qué datos recogemos</h2>
+  <ul>
+    <li><strong>Datos de cuenta:</strong> nombre, email, contraseña (cifrada), fecha de nacimiento (para verificar que tienes 16 años o más) y, opcionalmente, teléfono y foto de perfil.</li>
+    <li><strong>Contenido que subes:</strong> publicaciones, comentarios, fotos, historias, votaciones, retos, contadores y cualquier otro contenido que crees dentro de tus grupos.</li>
+    <li><strong>Ubicación (opcional):</strong> solo si activas explícitamente la función de proximidad/ubicación dentro de un grupo. Puedes desactivarla en cualquier momento y deja de compartirse de inmediato.</li>
+    <li><strong>Karma y actividad en los juegos:</strong> puntos de una moneda virtual interna (ruleta, blackjack, slots, damas, álbum de cromos, etc.) sin ningún valor monetario real — no se puede comprar con dinero ni canjear por dinero.</li>
+    <li><strong>Datos técnicos básicos:</strong> dirección IP y tipo de dispositivo, solo para seguridad (evitar abusos) y para que la app funcione correctamente.</li>
+  </ul>
+
+  <h2>3. Para qué usamos tus datos</h2>
+  <ul>
+    <li>Darte acceso a la app y a los grupos a los que perteneces.</li>
+    <li>Mostrar tu contenido a los demás miembros de tus grupos (nunca es público fuera de ellos).</li>
+    <li>Enviarte emails de verificación de cuenta y de recuperación de contraseña.</li>
+    <li>Notificarte de actividad relevante en tus grupos (publicaciones, comentarios, retos, etc.), según tus preferencias de notificaciones.</li>
+    <li>Prevenir el abuso de la plataforma (por ejemplo, limitar peticiones automatizadas o detectar cuentas que intentan hacer trampas en los juegos).</li>
+  </ul>
+
+  <h2>4. Con quién compartimos tus datos</h2>
+  <p>No vendemos tus datos a nadie. Usamos estos proveedores para que la app funcione:</p>
+  <ul>
+    <li><strong>Cloudflare R2:</strong> almacenamiento de las fotos e imágenes que subes.</li>
+    <li><strong>Proveedor de email (Gmail/SMTP):</strong> envío de emails de verificación y recuperación de contraseña.</li>
+  </ul>
+  <p>Estos proveedores solo procesan los datos necesarios para prestar su servicio, no los usan con fines propios.</p>
+
+  <h2>5. Menores de edad</h2>
+  <p>
+    BroApp exige tener 16 años o más para registrarse, y lo comprueba en el registro. Si detectamos una cuenta de
+    una persona menor de esa edad, la eliminaremos.
+  </p>
+
+  <h2>6. Cuánto tiempo conservamos tus datos</h2>
+  <p>
+    Tu contenido se conserva mientras tu cuenta exista o hasta que tú (o un administrador del grupo, para contenido
+    dentro de ese grupo) lo borréis. Las copias de seguridad del servicio se conservan hasta 60 días antes de
+    eliminarse automáticamente.
+  </p>
+
+  <h2>7. Tus derechos</h2>
+  <p>Puedes, en cualquier momento:</p>
+  <ul>
+    <li><strong>Acceder</strong> a tus datos desde tu perfil, o solicitando una copia por email.</li>
+    <li><strong>Rectificar</strong> tu nombre, email, teléfono o foto desde tu perfil.</li>
+    <li><strong>Eliminar</strong> tu cuenta y tu contenido desde los ajustes de tu perfil.</li>
+    <li><strong>Bloquear</strong> a otro usuario para dejar de ver su contenido y que él deje de ver el tuyo.</li>
+    <li><strong>Reportar</strong> contenido o a otro usuario para que los administradores del grupo lo revisen.</li>
+  </ul>
+
+  <h2>8. Seguridad</h2>
+  <p>
+    Las contraseñas se almacenan cifradas (nunca en texto plano), las conexiones a la app van cifradas (HTTPS) y
+    limitamos el número de peticiones que se pueden hacer a la API para prevenir abusos automatizados.
+  </p>
+
+  <h2>9. Cambios en esta política</h2>
+  <p>
+    Si cambiamos esta política de forma relevante, te lo notificaremos dentro de la app antes de que entre en vigor.
+  </p>
+
+  <h2>10. Contacto</h2>
+  <p>
+    Para cualquier duda sobre tus datos o esta política, escribe a
+    <a href="mailto:{{ contactEmail }}">{{ contactEmail }}</a>.
+  </p>
+</ion-content>

@@ -1,0 +1,226 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/groups"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ groupName }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button class="header-icon-button" routerLink="/notifications">
+        <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+        <ion-badge *ngIf="unreadCount > 0" color="primary">{{ unreadCount }}</ion-badge>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="feed-content">
+  <div class="flash-bar">
+    <div class="flash-item" (click)="myFlashGroup ? openFlashViewer(myFlashGroup) : addFlashClick()">
+      <div class="flash-ring" [class.seen]="myFlashGroup && !myFlashGroup.has_unseen" [class.empty-ring]="!myFlashGroup">
+        <div
+          class="flash-avatar"
+          [style.background-image]="(myFlashGroup?.user?.avatar_url || currentUserAvatarUrl) ? 'url(' + (myFlashGroup?.user?.avatar_url || currentUserAvatarUrl) + ')' : null"
+        >
+          <span *ngIf="!myFlashGroup?.user?.avatar_url && !currentUserAvatarUrl">{{ initials(currentUserName) }}</span>
+        </div>
+        <button class="flash-add-badge" (click)="addFlashClick($event)">
+          <ion-icon name="add"></ion-icon>
+        </button>
+      </div>
+      <span class="flash-name">Tu flash</span>
+    </div>
+
+    <div class="flash-item" *ngFor="let fg of otherFlashGroups" (click)="openFlashViewer(fg)">
+      <div class="flash-ring" [class.seen]="!fg.has_unseen">
+        <div
+          class="flash-avatar"
+          [style.background-image]="fg.user.avatar_url ? 'url(' + fg.user.avatar_url + ')' : null"
+        >
+          <span *ngIf="!fg.user.avatar_url">{{ initials(fg.user.nickname || fg.user.name) }}</span>
+        </div>
+      </div>
+      <span class="flash-name">{{ fg.user.nickname || fg.user.name }}</span>
+    </div>
+  </div>
+  <input #flashFileInput type="file" accept="image/*" hidden (change)="onFlashFileSelected($event)" />
+
+  <div class="composer" [class.confession-mode]="isAnonymous">
+    <ion-textarea
+      [(ngModel)]="newPostBody"
+      placeholder="¿Qué ha pasado?"
+      autoGrow="true"
+      rows="2"
+    ></ion-textarea>
+
+    <div class="image-preview" *ngIf="selectedImagePreviewUrl">
+      <img [src]="selectedImagePreviewUrl" alt="Foto seleccionada" />
+      <button class="remove-image" (click)="clearSelectedImage()">
+        <ion-icon name="close-circle"></ion-icon>
+      </button>
+    </div>
+
+    <div class="composer-row">
+      <label class="photo-btn">
+        <ion-icon name="image-outline"></ion-icon>
+        <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
+      </label>
+
+      <ion-item lines="none" class="anon-toggle">
+        <ion-checkbox [(ngModel)]="isAnonymous" slot="start"></ion-checkbox>
+        <ion-label>Confesión anónima</ion-label>
+      </ion-item>
+
+      <ion-button
+        [color]="isAnonymous ? 'secondary' : undefined"
+        [disabled]="(!newPostBody.trim() && !selectedImage) || posting"
+        (click)="publish()"
+      >
+        {{ uploadingImage ? 'Subiendo...' : (isAnonymous ? 'Confesar' : 'Publicar') }}
+      </ion-button>
+    </div>
+
+    <div class="sticker confession-sticker" *ngIf="isAnonymous">Nadie sabrá que eres tú</div>
+  </div>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <div *ngIf="!loading && !posts.length" class="ion-text-center ion-padding">
+    <p>Todavía no hay nada en el feed. ¡Sé el primero!</p>
+  </div>
+
+  <ion-card *ngFor="let post of posts" class="post-card" [class.confession]="post.is_anonymous" [class.reported-hidden]="post.hidden_at">
+    <p class="reported-banner" *ngIf="post.hidden_at">
+      <ion-icon name="flag-outline"></ion-icon>
+      Oculto por un reporte — solo lo ves tú como admin. Revísalo en "Reportes".
+    </p>
+    <ion-card-header>
+      <ion-badge *ngIf="post.is_anonymous" color="tertiary" class="confession-badge">
+        <ion-icon name="eye-off-outline"></ion-icon>
+        Confesión anónima
+      </ion-badge>
+
+      <div class="post-author-row" *ngIf="!post.is_anonymous">
+        <div
+          class="post-author-avatar avatar-tap"
+          [style.background-image]="post.author?.avatar_url ? 'url(' + post.author?.avatar_url + ')' : null"
+          (click)="post.author?.avatar_url && openLightbox(post.author!.avatar_url!)"
+        >
+          <span *ngIf="!post.author?.avatar_url">{{ initials(post.author?.nickname || post.author?.name || '?') }}</span>
+        </div>
+        <ion-card-subtitle>
+          {{ post.author?.nickname || post.author?.name }} · {{ post.created_at | date: 'short' }}
+        </ion-card-subtitle>
+      </div>
+
+      <ion-card-subtitle *ngIf="post.is_anonymous">
+        {{ post.created_at | date: 'short' }}
+      </ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <p class="post-body" *ngIf="post.body">{{ post.body }}</p>
+      <img class="post-image" *ngIf="post.image_path" [src]="post.image_path" alt="Foto de la publicación" />
+
+      <div class="embedded-vote" *ngIf="post.vote as vote">
+        <div class="option" *ngFor="let option of vote.options; let i = index">
+          <button
+            class="option-btn"
+            [class.selected]="vote.my_response === i"
+            [disabled]="vote.is_expired"
+            (click)="respondToVote(post, i)"
+          >
+            <span class="option-label">{{ option }}</span>
+            <span class="option-pct">{{ votePercentage(vote, i) }}%</span>
+          </button>
+          <div class="bar" [style.width.%]="votePercentage(vote, i)"></div>
+        </div>
+        <p class="vote-meta">
+          {{ vote.total_responses }} voto(s)
+          <span *ngIf="vote.is_expired"> · Cerrada</span>
+        </p>
+      </div>
+
+      <div class="embedded-counter" *ngIf="post.counter as counter" [routerLink]="['/groups', groupId, 'counters']">
+        <span *ngIf="!counter.target_at">{{ counter.total }} en total · racha de {{ counter.streak }}</span>
+        <span *ngIf="counter.target_at">Cuenta atrás en marcha · toca para verla</span>
+      </div>
+
+      <div class="post-actions">
+        <ion-button fill="clear" size="small" (click)="toggleLike(post)">
+          <ion-icon [name]="post.liked_by_me ? 'heart' : 'heart-outline'" slot="start"></ion-icon>
+          {{ post.likes_count ?? 0 }}
+        </ion-button>
+        <ion-button fill="clear" size="small" (click)="toggleCommentBox(post)">
+          <ion-icon name="chatbubble-outline" slot="start"></ion-icon>
+          {{ post.comments?.length ?? 0 }}
+        </ion-button>
+        <ion-button *ngIf="canDelete(post)" fill="clear" size="small" color="danger" (click)="deletePost(post)">
+          <ion-icon name="trash-outline"></ion-icon>
+        </ion-button>
+        <ion-button *ngIf="canReport(post)" fill="clear" size="small" (click)="reportPost(post)">
+          <ion-icon name="flag-outline"></ion-icon>
+        </ion-button>
+        <ion-button *ngIf="canReport(post) && post.user_id" fill="clear" size="small" (click)="blockAuthor(post.user_id, post.author?.nickname || post.author?.name || 'este usuario')">
+          <ion-icon name="ban-outline"></ion-icon>
+        </ion-button>
+      </div>
+
+      <p class="likers-summary" *ngIf="post.likes?.length" (click)="showLikers(post)">
+        {{ likersSummary(post) }}
+      </p>
+
+      <div class="comments" *ngIf="post.comments?.length">
+        <p class="comments-heading">Comentarios</p>
+        <div class="comment" *ngFor="let comment of visibleComments(post)" [class.reported-hidden]="comment.hidden_at">
+          <div class="comment-copy">
+            <strong>{{ comment.author?.nickname || comment.author?.name }}</strong>
+            <span>{{ comment.body }}</span>
+            <span class="reported-tag" *ngIf="comment.hidden_at">(oculto por reporte)</span>
+          </div>
+          <button
+            *ngIf="canDeleteComment(comment)"
+            class="comment-delete"
+            type="button"
+            (click)="deleteComment(post, comment)"
+            aria-label="Borrar comentario"
+          >
+            <ion-icon name="trash-outline"></ion-icon>
+          </button>
+          <button
+            *ngIf="canReportComment(comment)"
+            class="comment-delete"
+            type="button"
+            (click)="reportComment(comment)"
+            aria-label="Reportar comentario"
+          >
+            <ion-icon name="flag-outline"></ion-icon>
+          </button>
+        </div>
+        <button *ngIf="hasHiddenComments(post)" class="show-comments" type="button" (click)="showAllComments(post)">
+          Ver todos los comentarios ({{ post.comments.length }})
+        </button>
+      </div>
+
+      <div class="comment-composer" *ngIf="openCommentBoxFor === post.id">
+        <ion-input
+          [(ngModel)]="newCommentBody"
+          placeholder="Escribe un comentario..."
+          (keyup.enter)="submitComment(post)"
+        ></ion-input>
+        <ion-button fill="clear" size="small" (click)="submitComment(post)">Enviar</ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-infinite-scroll (ionInfinite)="loadMore($event)">
+    <ion-infinite-scroll-content loadingText="Cargando más..."></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+
+  <div *ngIf="lightboxUrl" class="lightbox-backdrop" (click)="closeLightbox()">
+    <img [src]="lightboxUrl" alt="Foto ampliada" (click)="$event.stopPropagation()" />
+    <button class="lightbox-close" (click)="closeLightbox()">
+      <ion-icon name="close-outline"></ion-icon>
+    </button>
+  </div>
+</ion-content>

@@ -1,0 +1,22 @@
+.create-form {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-bottom: 20px;
+	padding: 16px;
+	border: 1.5px solid var(--line);
+	border-radius: 22px;
+	background: var(--card);
+	box-shadow: 4px 4px 0 var(--lime);
+}
+
+.challenge-card {
+	border: 1.5px solid var(--line);
+	border-radius: 22px;
+	background: var(--card);
+	box-shadow: none;
+
+	&.completed {
+		opacity: 0.7;
+	}
+}

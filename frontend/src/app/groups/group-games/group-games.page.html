@@ -1,0 +1,56 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="sub-header">
+    <p class="sub-header-kicker">Karma jugando</p>
+    <h1 class="sub-header-title">Juegos</h1>
+  </div>
+
+  <p class="section-label">Juegos</p>
+  <div class="settings-card">
+    <a class="settings-row" *ngFor="let game of juegos" [routerLink]="[game.route]">
+      <div class="settings-row-icon" [ngClass]="'tile-' + game.tile">
+        <ion-icon [name]="game.icon"></ion-icon>
+      </div>
+      <div class="settings-row-body">
+        <p class="settings-row-title">{{ game.label }}</p>
+        <p class="settings-row-subtitle">{{ game.subtitle }}</p>
+      </div>
+      <ion-icon name="chevron-forward-outline" class="settings-row-trailing"></ion-icon>
+    </a>
+  </div>
+
+  <p class="section-label">Apuestas</p>
+  <div class="settings-card">
+    <a class="settings-row" *ngFor="let game of apuestas" [routerLink]="[game.route]">
+      <div class="settings-row-icon" [ngClass]="'tile-' + game.tile">
+        <ion-icon [name]="game.icon"></ion-icon>
+      </div>
+      <div class="settings-row-body">
+        <p class="settings-row-title">{{ game.label }}</p>
+        <p class="settings-row-subtitle">{{ game.subtitle }}</p>
+      </div>
+      <ion-icon name="chevron-forward-outline" class="settings-row-trailing"></ion-icon>
+    </a>
+  </div>
+
+  <p class="section-label">En grupo</p>
+  <div class="settings-card">
+    <a class="settings-row" *ngFor="let game of enGrupo" [routerLink]="[game.route]">
+      <div class="settings-row-icon" [ngClass]="'tile-' + game.tile">
+        <ion-icon [name]="game.icon"></ion-icon>
+      </div>
+      <div class="settings-row-body">
+        <p class="settings-row-title">{{ game.label }}</p>
+        <p class="settings-row-subtitle">{{ game.subtitle }}</p>
+      </div>
+      <ion-icon name="chevron-forward-outline" class="settings-row-trailing"></ion-icon>
+    </a>
+  </div>
+</ion-content>

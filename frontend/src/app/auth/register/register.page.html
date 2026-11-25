@@ -1,0 +1,50 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Crear cuenta</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="form" (ngSubmit)="submit()" autocomplete="on">
+    <ion-item>
+      <ion-label position="stacked">Nombre</ion-label>
+      <ion-input formControlName="name" name="name" autocomplete="name"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Email</ion-label>
+      <ion-input type="email" formControlName="email" name="email" autocomplete="username"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Fecha de nacimiento</ion-label>
+      <ion-input type="date" formControlName="birthdate" name="birthdate"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Contraseña</ion-label>
+      <ion-input type="password" formControlName="password" name="new-password" autocomplete="new-password"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Repite la contraseña</ion-label>
+      <ion-input type="password" formControlName="password_confirmation" name="new-password-confirm" autocomplete="new-password"></ion-input>
+    </ion-item>
+
+    <ion-item lines="none" class="terms-item">
+      <ion-checkbox slot="start" formControlName="acceptedTerms"></ion-checkbox>
+      <ion-label class="terms-label">
+        He leído y acepto la
+        <a routerLink="/legal/privacy">política de privacidad</a>
+        y los
+        <a routerLink="/legal/terms">términos de uso</a>.
+      </ion-label>
+    </ion-item>
+
+    <ion-button expand="block" type="submit" class="ion-margin-top">Crear cuenta</ion-button>
+  </form>
+
+  <ion-button expand="block" fill="clear" routerLink="/auth/login">
+    Ya tengo cuenta
+  </ion-button>
+</ion-content>

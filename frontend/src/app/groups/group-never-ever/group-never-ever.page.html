@@ -1,0 +1,37 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+    <ion-buttons slot="end">
+      <ion-button class="header-icon-button" (click)="toggleRules()">
+        <ion-icon slot="icon-only" name="help-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Yo nunca nunca</p>
+    <h1 class="sub-header-title">Ronda {{ round + 1 }}</h1>
+  </div>
+
+  <div class="rules-card" *ngIf="showRules">
+    <p class="section-label">Cómo se juega</p>
+    <p>Se lee la carta en voz alta. Quien haya hecho lo que dice, bebe un trago (o lo que hayáis pactado antes de empezar).</p>
+    <p>Si nadie lo ha hecho, no bebe nadie. Si todos lo han hecho, ¡brindis grupal!</p>
+    <p class="rules-note">Cada 10 cartas subís de ronda — es solo para llevar la cuenta, no cambia nada del juego.</p>
+  </div>
+
+  <p class="deck-progress">Carta {{ (cardIndex % 40) + 1 }}</p>
+
+  <div class="card-stage">
+    <div class="party-card" [class.deal-anim]="dealing">
+      <p class="card-text">{{ card }}</p>
+    </div>
+  </div>
+
+  <ion-button expand="block" (click)="next()">Siguiente carta</ion-button>
+  <p class="hint-text">Quien lo haya hecho, un trago (o lo que hayáis pactado). Cada 10 cartas subís de ronda.</p>
+</ion-content>

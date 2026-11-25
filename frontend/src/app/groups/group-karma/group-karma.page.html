@@ -1,0 +1,49 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Karma y poderes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading && group">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Tu karma</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="karma-total">{{ myKarma }}</div>
+        <p class="karma-subtitle">Puntos disponibles para abrir sobres y desbloquear más fotos.</p>
+        <p class="karma-hint">Se ganan completando retos y se gastan abriendo sobres del álbum.</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Ranking</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="ranking-item" *ngFor="let member of sortedMembers; let index = index">
+          <div class="rank-badge">#{{ index + 1 }}</div>
+          <div class="member-avatar" [style.background-image]="member.avatar_url ? 'url(' + member.avatar_url + ')' : null">
+            <span *ngIf="!member.avatar_url">{{ initials(member.pivot.nickname || member.name) }}</span>
+          </div>
+          <div class="member-meta">
+            <strong>{{ member.pivot.nickname || member.name }}</strong>
+            <small *ngIf="member.pivot.nickname">{{ member.name }}</small>
+          </div>
+          <div class="member-points">{{ member.pivot.karma_points }}</div>
+          <ion-button *ngIf="isAdmin" fill="clear" size="small" (click)="grantKarma(member)">
+            <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </ng-container>
+</ion-content>

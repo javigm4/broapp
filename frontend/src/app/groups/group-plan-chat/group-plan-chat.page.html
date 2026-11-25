@@ -1,0 +1,45 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="chat-content">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Chat del plan</p>
+    <h1 class="sub-header-title">{{ planTitle }}</h1>
+  </div>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <div *ngIf="!loading && !messages.length" class="ion-text-center ion-padding empty-hint">
+    <p>Todavía no hay mensajes. ¡Empieza a organizarlo!</p>
+  </div>
+
+  <div class="chat-messages" *ngIf="!loading">
+    <div class="chat-bubble" *ngFor="let message of messages" [class.mine]="isMine(message)">
+      <p class="chat-author" *ngIf="!isMine(message)">{{ message.author?.nickname || message.author?.name }}</p>
+      <p class="chat-body">{{ message.body }}</p>
+      <p class="chat-time">{{ message.created_at | date: 'HH:mm' }}</p>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer class="chat-footer">
+  <div class="chat-composer">
+    <ion-textarea
+      [(ngModel)]="newBody"
+      placeholder="Escribe un mensaje..."
+      autoGrow="true"
+      rows="1"
+      (keydown.enter)="$event.preventDefault(); send()"
+    ></ion-textarea>
+    <ion-button [disabled]="sending || !newBody.trim()" (click)="send()">
+      <ion-icon slot="icon-only" name="send"></ion-icon>
+    </ion-button>
+  </div>
+</ion-footer>

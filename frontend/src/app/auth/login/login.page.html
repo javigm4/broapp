@@ -1,0 +1,31 @@
+<ion-content class="auth-content">
+  <div class="auth-hero">
+    <p class="sub-header-kicker">Inicia sesión</p>
+    <h1 class="sub-header-title">Bro<em>App</em></h1>
+    <p class="auth-tagline">Tu grupo, tu caos, un solo sitio.</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" autocomplete="on" class="auth-form">
+    <div class="settings-card">
+      <div class="settings-field">
+        <ion-label>Email</ion-label>
+        <ion-input type="email" formControlName="email" name="email" autocomplete="username"></ion-input>
+      </div>
+
+      <div class="settings-field">
+        <ion-label>Contraseña</ion-label>
+        <ion-input type="password" formControlName="password" name="password" autocomplete="current-password"></ion-input>
+      </div>
+    </div>
+
+    <ion-button expand="block" type="submit" class="ion-margin-top">Entrar</ion-button>
+  </form>
+
+  <ion-button expand="block" fill="clear" size="small" routerLink="/auth/forgot-password">
+    ¿Olvidaste tu contraseña?
+  </ion-button>
+
+  <ion-button expand="block" fill="outline" routerLink="/auth/register">
+    No tengo cuenta, quiero registrarme
+  </ion-button>
+</ion-content>

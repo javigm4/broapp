@@ -1,0 +1,107 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/groups"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content *ngIf="user">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Tu cuenta</p>
+    <h1 class="sub-header-title">Mi <em>perfil</em></h1>
+  </div>
+
+  <div class="identity-block">
+    <div
+      class="identity-avatar avatar avatar-tap"
+      [style.background-image]="user.avatar_url ? 'url(' + user.avatar_url + ')' : null"
+      (click)="openLightbox(user.avatar_url)"
+    >
+      <ion-icon *ngIf="!user.avatar_url" name="person-outline"></ion-icon>
+    </div>
+    <label class="photo-btn" [class.disabled]="uploadingAvatar">
+      <ion-icon name="camera-outline"></ion-icon>
+      {{ uploadingAvatar ? 'Subiendo...' : 'Cambiar foto' }}
+      <input type="file" accept="image/*" [disabled]="uploadingAvatar" (change)="onAvatarSelected($event)" hidden />
+    </label>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <p class="section-label">Básico</p>
+    <div class="settings-card">
+      <div class="settings-field">
+        <ion-label>Nombre</ion-label>
+        <ion-input formControlName="name"></ion-input>
+      </div>
+
+      <div class="settings-field">
+        <ion-label>Email</ion-label>
+        <ion-input type="email" formControlName="email"></ion-input>
+      </div>
+
+      <div class="settings-field">
+        <ion-label>Teléfono</ion-label>
+        <ion-input formControlName="phone" type="tel" placeholder="+34 600 000 000"></ion-input>
+        <p class="settings-row-subtitle" [class.warn]="!hasPhone">
+          Se usa para el botón SOS: si un colega lo pulsa y tú eres quien está más cerca, le llegará una llamada a este número.
+        </p>
+      </div>
+    </div>
+
+    <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="saving">
+      {{ saving ? 'Guardando...' : 'Guardar cambios' }}
+    </ion-button>
+  </form>
+
+  <p class="section-label">Cuenta</p>
+  <div class="settings-card">
+    <button class="settings-row" (click)="resetPassword()">
+      <div class="settings-row-icon tile-ink"><ion-icon name="key-outline"></ion-icon></div>
+      <div class="settings-row-body"><p class="settings-row-title">Cambiar contraseña</p></div>
+      <ion-icon name="chevron-forward-outline" class="settings-row-trailing"></ion-icon>
+    </button>
+    <button class="settings-row" (click)="toggleBlockedList()">
+      <div class="settings-row-icon tile-ink"><ion-icon name="ban-outline"></ion-icon></div>
+      <div class="settings-row-body"><p class="settings-row-title">Usuarios bloqueados</p></div>
+      <ion-icon [name]="blockedListOpen ? 'chevron-up-outline' : 'chevron-down-outline'" class="settings-row-trailing"></ion-icon>
+    </button>
+    <button class="settings-row" routerLink="/legal/privacy">
+      <div class="settings-row-icon tile-ink"><ion-icon name="document-text-outline"></ion-icon></div>
+      <div class="settings-row-body"><p class="settings-row-title">Política de privacidad</p></div>
+      <ion-icon name="chevron-forward-outline" class="settings-row-trailing"></ion-icon>
+    </button>
+    <button class="settings-row" routerLink="/legal/terms">
+      <div class="settings-row-icon tile-ink"><ion-icon name="document-text-outline"></ion-icon></div>
+      <div class="settings-row-body"><p class="settings-row-title">Términos de uso</p></div>
+      <ion-icon name="chevron-forward-outline" class="settings-row-trailing"></ion-icon>
+    </button>
+
+    <ng-container *ngIf="blockedListOpen">
+      <p class="empty-hint" *ngIf="!blockedUsers.length">No tienes a nadie bloqueado.</p>
+      <div class="settings-row" *ngFor="let blocked of blockedUsers">
+        <div
+          class="settings-row-icon tile-ink"
+          [style.background-image]="blocked.avatar_url ? 'url(' + blocked.avatar_url + ')' : null"
+        ></div>
+        <div class="settings-row-body"><p class="settings-row-title">{{ blocked.name }}</p></div>
+        <ion-button fill="clear" size="small" [disabled]="unblockingId === blocked.id" (click)="unblock(blocked)">
+          Desbloquear
+        </ion-button>
+      </div>
+    </ng-container>
+  </div>
+
+  <div class="danger-zone">
+    <ion-button expand="block" fill="outline" color="danger" (click)="logout()">
+      Cerrar sesión
+    </ion-button>
+  </div>
+
+  <div *ngIf="lightboxUrl" class="lightbox-backdrop" (click)="closeLightbox()">
+    <img [src]="lightboxUrl" alt="Foto de perfil ampliada" (click)="$event.stopPropagation()" />
+    <button class="lightbox-close" (click)="closeLightbox()">
+      <ion-icon name="close-outline"></ion-icon>
+    </button>
+  </div>
+</ion-content>

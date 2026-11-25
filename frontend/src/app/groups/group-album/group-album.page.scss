@@ -1,0 +1,487 @@
+.gallery-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 15px;
+  border: 1.5px solid var(--line);
+  font-weight: 700;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 1.2rem;
+  }
+
+  &.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+.pack-card-cta {
+  background: var(--orange);
+  color: var(--on-accent);
+  box-shadow: 4px 4px 0 var(--line);
+
+  ion-card-title {
+    color: var(--on-accent);
+  }
+
+  ion-button {
+    margin-top: 10px;
+  }
+}
+
+.envelope-art {
+  width: 84px;
+  height: 58px;
+  margin: 0 auto 12px;
+  position: relative;
+  background: var(--card);
+  border-radius: 10px;
+  border: 1.5px solid var(--on-accent);
+  transform: rotate(-4deg);
+}
+
+.envelope-flap {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 30px;
+  border-bottom: 1.5px solid var(--on-accent);
+  clip-path: polygon(0 0, 50% 62%, 100% 0, 100% 100%, 0 100%);
+}
+
+.photo-card {
+  margin: 0;
+  height: 100%;
+
+  img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+    border-radius: 12px 12px 0 0;
+  }
+
+  ion-card-content {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}
+
+.album-progress {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  padding-bottom: 24px;
+}
+
+.album-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--line);
+  margin-bottom: 0;
+  overflow: hidden;
+  cursor: pointer;
+
+  img {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+    object-fit: cover;
+    display: block;
+  }
+
+  &.filled {
+    border-style: solid;
+    border-color: var(--line);
+  }
+
+  &:not(.filled):not(.admin-peek) {
+    cursor: default;
+  }
+
+  &.admin-peek {
+    border-style: dashed;
+    border-color: var(--orange);
+
+    img {
+      opacity: 0.6;
+    }
+  }
+}
+
+.lock-icon {
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+.admin-peek-icon {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  z-index: 2;
+  font-size: 0.95rem;
+  color: var(--orange);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0 24px;
+}
+
+.pager-label {
+  font-size: 0.85em;
+  color: var(--muted);
+}
+
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 10, 16, 0.9);
+  padding: 24px;
+
+  img {
+    max-width: 100%;
+    max-height: 80vh;
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 64px; // clears the app's fixed header, which otherwise sits on top of this
+  right: 16px;
+  --background: rgba(0, 0, 0, 0.4);
+  --border-radius: 50%;
+}
+
+.lightbox-delete {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  --background: rgba(0, 0, 0, 0.5);
+  --border-radius: 14px;
+}
+
+.slot-number {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+  z-index: 1;
+}
+
+.slot-badge {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  z-index: 2;
+  font-size: 8px;
+}
+
+.photo-topline {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.folder-card {
+  margin-bottom: 16px;
+}
+
+.folder-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 16px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+
+  ion-icon:first-child {
+    font-size: 1.4rem;
+    color: var(--orange);
+  }
+}
+
+.folder-title {
+  flex: 1;
+  text-align: left;
+  font-weight: 700;
+}
+
+.chevron {
+  font-size: 1.1rem;
+  opacity: 0.6;
+}
+
+.empty-hint {
+  color: var(--muted);
+  font-size: 0.9em;
+  margin: 0;
+}
+
+.upload-hint {
+  color: var(--muted);
+  font-size: 0.8em;
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+.duplicate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+}
+
+.duplicate-item {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+  }
+
+  ion-badge {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+  }
+}
+
+.pack-reveal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 10, 16, 0.8);
+  padding: 18px;
+}
+
+.pack-reveal {
+  width: min(100%, 520px);
+  max-height: 84vh;
+  overflow: auto;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  padding: 16px;
+}
+
+.pack-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.pack-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pack-opening-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  padding: 18px 0 8px;
+}
+
+.closed-pack {
+  position: relative;
+  width: 170px;
+  height: 120px;
+  animation: envelope-bounce 0.8s ease-in-out infinite alternate;
+}
+
+.closed-pack-top {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 64px;
+  background: var(--orange);
+  clip-path: polygon(0 0, 50% 60%, 100% 0, 100% 100%, 0 100%);
+  border-radius: 14px 14px 12px 12px;
+  border: 1.5px solid var(--on-accent);
+}
+
+.closed-pack-body {
+  position: absolute;
+  inset: 42px 0 0 0;
+  background: var(--orange);
+  border-radius: 18px;
+  border: 1.5px solid var(--on-accent);
+}
+
+.opening-copy {
+  margin-top: 16px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pack-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(120px, 1fr));
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+
+.pack-card {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  animation: pack-fade-up 0.55s ease both;
+  transform: translateY(14px) scale(0.94);
+  opacity: 0;
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+}
+
+.pack-accept {
+  --border-radius: 14px;
+  margin-top: 4px;
+}
+
+@keyframes pack-fade-up {
+  0% {
+    transform: translateY(18px) scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes envelope-bounce {
+  0% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  100% {
+    transform: translateY(6px) rotate(2deg);
+  }
+}
+
+.trade-item {
+  padding: 10px 0;
+  border-bottom: 1.5px solid var(--line);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &.trade-resolved {
+    opacity: 0.6;
+  }
+}
+
+.trade-swap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.trade-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+
+  img {
+    width: 100%;
+    max-width: 88px;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+  }
+}
+
+.trade-owner {
+  font-size: 0.75em;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.trade-arrow {
+  flex: 0 0 auto;
+  font-size: 20px;
+  color: var(--muted);
+}
+
+.trade-status {
+  margin: 8px 0 0;
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+
+.trade-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  justify-content: center;
+}

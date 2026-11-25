@@ -1,0 +1,47 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Moderación</p>
+    <h1 class="sub-header-title">Reportes <em>pendientes</em></h1>
+  </div>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <p class="empty-hint" *ngIf="!loading && !reports.length">No hay reportes pendientes. Todo tranquilo por aquí.</p>
+
+  <p class="legal-updated" *ngIf="!loading && reports.length">
+    El contenido reportado está oculto para el resto del grupo mientras aparece aquí. Revísalo en el feed: si está
+    bien, restáuralo; si no, bórralo desde ahí (como con cualquier otro contenido).
+  </p>
+
+  <div class="settings-card" *ngIf="!loading && reports.length">
+    <div class="settings-row report-row" *ngFor="let report of reports">
+      <div
+        class="settings-row-icon tile-orange"
+        [style.background-image]="report.reportedUser?.avatar_url ? 'url(' + report.reportedUser.avatar_url + ')' : null"
+      >
+        <span *ngIf="!report.reportedUser?.avatar_url">{{ initials(report.reportedUser?.nickname || report.reportedUser?.name || '?') }}</span>
+      </div>
+      <div class="settings-row-body">
+        <p class="settings-row-title">
+          {{ report.reporter?.nickname || report.reporter?.name || 'Alguien' }} reportó {{ typeLabel(report) }}
+          <span *ngIf="report.reportedUser"> de {{ report.reportedUser.nickname || report.reportedUser.name }}</span>
+        </p>
+        <p class="report-reason">{{ report.reason }}</p>
+        <p class="settings-row-subtitle">{{ report.created_at | date: 'short' }}</p>
+      </div>
+      <ion-button fill="clear" size="small" [disabled]="busyId === report.id" (click)="markReviewed(report)">
+        Restaurar
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

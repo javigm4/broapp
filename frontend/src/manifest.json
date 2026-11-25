@@ -1,0 +1,16 @@
+{
+  "name": "BroApp",
+  "short_name": "BroApp",
+  "start_url": "/groups",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#111110",
+  "theme_color": "#111110",
+  "icons": [
+    {
+      "src": "assets/icon/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    }
+  ]
+}

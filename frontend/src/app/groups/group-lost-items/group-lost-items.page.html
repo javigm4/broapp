@@ -1,0 +1,55 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Objetos perdidos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button class="header-icon-button" (click)="toggleCreateForm()">
+        <ion-icon [name]="showCreateForm ? 'close' : 'add'"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="create-form" *ngIf="showCreateForm">
+    <ion-item>
+      <ion-label position="stacked">¿Qué se ha perdido?</ion-label>
+      <ion-input [(ngModel)]="newTitle" placeholder="Llaves, cartera, chaqueta..."></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label position="stacked">Detalles (opcional)</ion-label>
+      <ion-textarea [(ngModel)]="newDescription" autoGrow="true"></ion-textarea>
+    </ion-item>
+    <ion-button expand="block" [disabled]="creating || !newTitle.trim()" (click)="report()">Reportar</ion-button>
+  </div>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <div *ngIf="!loading && !items.length" class="ion-text-center ion-padding">
+    <p>No hay objetos perdidos reportados. ¡Bien!</p>
+  </div>
+
+  <ion-card *ngFor="let item of items" class="item-card" [class.recovered]="item.status === 'recuperado'">
+    <ion-card-header>
+      <ion-card-subtitle *ngIf="item.reporter">Reportado por {{ item.reporter.nickname || item.reporter.name }}</ion-card-subtitle>
+      <ion-card-title>{{ item.title }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="sticker" *ngIf="item.status === 'perdido'">se busca</div>
+      <p class="description-text" *ngIf="item.description">{{ item.description }}</p>
+
+      <ion-badge *ngIf="item.status === 'recuperado'" color="success">
+        Recuperado{{ item.recoverer ? ' por ' + (item.recoverer.nickname || item.recoverer.name) : '' }}
+      </ion-badge>
+
+      <ion-button *ngIf="item.status === 'perdido'" size="small" fill="outline" (click)="markRecovered(item)">
+        <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+        Marcar recuperado
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

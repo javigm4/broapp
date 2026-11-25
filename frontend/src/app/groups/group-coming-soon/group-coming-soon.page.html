@@ -1,0 +1,16 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ title }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="coming-soon">
+    <ion-icon name="construct-outline"></ion-icon>
+    <h2>{{ title }}</h2>
+    <p>{{ message }}</p>
+  </div>
+</ion-content>

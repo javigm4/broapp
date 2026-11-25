@@ -1,0 +1,46 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Historial</p>
+    <h1 class="sub-header-title">Karma <em>por mes</em></h1>
+  </div>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <p class="empty-hint" *ngIf="!loading && !periods.length">
+    Todavía no hay historial — se genera automáticamente el día 1 de cada mes, archivando el ranking del mes
+    anterior y reiniciando el karma de todos a 0.
+  </p>
+
+  <div class="period-card" *ngFor="let p of periods">
+    <div class="period-header">
+      <h2>{{ periodLabel(p.period) }}</h2>
+      <span class="period-average">media: {{ p.average }} karma</span>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-row" *ngFor="let row of p.ranking">
+        <span class="rank-number">#{{ row.rank }}</span>
+        <div
+          class="settings-row-icon tile-lime"
+          [style.background-image]="row.avatar_url ? 'url(' + row.avatar_url + ')' : null"
+        >
+          <span *ngIf="!row.avatar_url">{{ initials(row.name) }}</span>
+        </div>
+        <div class="settings-row-body">
+          <p class="settings-row-title">{{ row.name }}</p>
+        </div>
+        <div class="settings-row-trailing">{{ row.karma_points }}</div>
+      </div>
+    </div>
+  </div>
+</ion-content>

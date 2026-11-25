@@ -1,0 +1,48 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/notifications"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="sub-header">
+    <p class="sub-header-kicker">Notificaciones</p>
+    <h1 class="sub-header-title">Preferencias</h1>
+  </div>
+
+  <ng-container *ngIf="pushSupported">
+    <p class="section-label">Este dispositivo</p>
+    <div class="settings-card">
+      <label class="settings-toggle-row">
+        <div class="settings-row-body">
+          <p class="settings-row-title">Notificaciones del navegador</p>
+          <p class="settings-row-subtitle">Avisos aunque tengas BroApp cerrado.</p>
+        </div>
+        <ion-toggle
+          [checked]="pushEnabled"
+          [disabled]="pushBusy || pushDenied"
+          (ionChange)="togglePush()"
+        ></ion-toggle>
+      </label>
+    </div>
+    <p class="push-hint" *ngIf="pushDenied">
+      Has bloqueado los avisos para esta web en el navegador. Actívalos desde los ajustes del sitio para poder usar esto.
+    </p>
+  </ng-container>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <p class="section-label">Tipos de aviso</p>
+    <div class="settings-card">
+      <label class="settings-toggle-row" *ngFor="let preference of preferences">
+        <span class="settings-row-title">{{ label(preference.event_type) }}</span>
+        <ion-toggle [checked]="preference.enabled" (ionChange)="toggle(preference)"></ion-toggle>
+      </label>
+    </div>
+  </ng-container>
+</ion-content>

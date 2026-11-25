@@ -1,0 +1,57 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Ahorcado · {{ karmaEarned }} karma esta partida</p>
+    <h1 class="sub-header-title">Palabra {{ level + 1 }}</h1>
+  </div>
+
+  <svg viewBox="0 0 120 140" class="gallows">
+    <line x1="10" y1="130" x2="90" y2="130" class="line" />
+    <line x1="30" y1="130" x2="30" y2="10" class="line" />
+    <line x1="30" y1="10" x2="80" y2="10" class="line" />
+    <line x1="80" y1="10" x2="80" y2="26" class="line" />
+
+    <circle *ngIf="wrongCount > 0" cx="80" cy="38" r="12" class="line limb" fill="none" />
+    <line *ngIf="wrongCount > 1" x1="80" y1="50" x2="80" y2="85" class="line limb" />
+    <line *ngIf="wrongCount > 2" x1="80" y1="58" x2="65" y2="72" class="line limb" />
+    <line *ngIf="wrongCount > 3" x1="80" y1="58" x2="95" y2="72" class="line limb" />
+    <line *ngIf="wrongCount > 4" x1="80" y1="85" x2="68" y2="110" class="line limb" />
+    <line *ngIf="wrongCount > 5" x1="80" y1="85" x2="92" y2="110" class="line limb" />
+  </svg>
+
+  <p class="word-display">
+    <span
+      *ngFor="let letter of word.split(''); let i = index; trackBy: trackByIndex"
+      class="letter"
+      [class.revealed]="guessed.has(letter)"
+    >{{ guessed.has(letter) ? letter : '_' }}</span>
+  </p>
+  <p class="wrong-count">Fallos: {{ wrongCount }} / 6</p>
+
+  <div class="keyboard">
+    <button
+      *ngFor="let letter of alphabet"
+      class="key"
+      [class.used]="guessed.has(letter)"
+      [class.wrong]="guessed.has(letter) && !word.includes(letter)"
+      [class.right]="guessed.has(letter) && word.includes(letter)"
+      [disabled]="guessed.has(letter) || status !== 'playing'"
+      (click)="guess(letter)"
+    >
+      {{ letter }}
+    </button>
+  </div>
+
+  <div class="result-banner" *ngIf="status !== 'playing'">
+    <p *ngIf="status === 'won'">¡Acertaste! Era "{{ word }}" · +2 karma</p>
+    <p *ngIf="status === 'lost'">Fallaste. Era "{{ word }}"</p>
+    <ion-button (click)="newWord()">Siguiente palabra</ion-button>
+  </div>
+</ion-content>

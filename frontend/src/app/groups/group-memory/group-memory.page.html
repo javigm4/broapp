@@ -1,0 +1,51 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Memoria · {{ karmaEarned }} karma esta partida</p>
+    <h1 class="sub-header-title">Ronda {{ level + 1 }}</h1>
+  </div>
+
+  <div class="status-row">
+    <span>Movimientos: {{ moves }}</span>
+    <span class="lives">
+      <ion-icon *ngFor="let life of [1,2,3,4,5]" [name]="life <= lives ? 'heart' : 'heart-outline'"></ion-icon>
+    </span>
+  </div>
+
+  <div class="memory-grid">
+    <button
+      class="memory-card"
+      *ngFor="let card of cards; let i = index"
+      [class.flipped]="card.flipped || card.matched"
+      [class.matched]="card.matched"
+      [class.mismatch]="mismatchIndexes.includes(i)"
+      (click)="flip(i)"
+    >
+      <div class="card-inner">
+        <div class="card-face card-back">
+          <ion-icon name="help-outline"></ion-icon>
+        </div>
+        <div class="card-face card-front">
+          <ion-icon [name]="card.icon"></ion-icon>
+        </div>
+      </div>
+    </button>
+  </div>
+
+  <div class="result-banner" *ngIf="won">
+    <p>¡Completado en {{ moves }} movimientos! +2 karma</p>
+    <ion-button (click)="newGame()">Otra ronda</ion-button>
+  </div>
+
+  <div class="result-banner" *ngIf="lost">
+    <p>Sin vidas. ¡Inténtalo de nuevo!</p>
+    <ion-button (click)="newGame()">Reintentar</ion-button>
+  </div>
+</ion-content>

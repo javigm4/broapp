@@ -1,0 +1,26 @@
+.create-form {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-bottom: 20px;
+	padding: 16px;
+	border: 1.5px solid var(--line);
+	border-radius: 22px;
+	background: var(--card);
+	box-shadow: 4px 4px 0 var(--lime);
+}
+
+.item-card {
+	border: 1.5px solid var(--line);
+	border-radius: 22px;
+	background: var(--card);
+	box-shadow: none;
+
+	.sticker {
+		margin-bottom: 8px;
+	}
+
+	&.recovered {
+		opacity: 0.7;
+	}
+}

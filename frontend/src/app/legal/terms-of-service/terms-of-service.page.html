@@ -1,0 +1,85 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/groups"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Términos de uso</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding legal-content">
+  <p class="legal-updated">Última actualización: {{ updatedAt }}</p>
+
+  <p>
+    Al crear una cuenta en BroApp aceptas estos términos. Léelos con calma — intentamos que sean claros y breves.
+  </p>
+
+  <h2>1. Qué es BroApp</h2>
+  <p>
+    BroApp es una app social para grupos de amigos: publicaciones, fotos, historias, votaciones, retos, un álbum
+    de cromos coleccionables y minijuegos que usan una moneda virtual interna llamada "karma".
+  </p>
+
+  <h2>2. Edad mínima</h2>
+  <p>
+    Debes tener al menos 16 años para usar BroApp. Lo comprobamos en el registro con tu fecha de nacimiento.
+  </p>
+
+  <h2>3. Tu cuenta</h2>
+  <ul>
+    <li>Eres responsable de mantener tu contraseña en secreto.</li>
+    <li>Debes usar un email real al que tengas acceso — lo necesitamos para verificar tu cuenta y para que puedas recuperar el acceso si olvidas tu contraseña.</li>
+    <li>No puedes crear cuentas en nombre de otra persona sin su permiso.</li>
+  </ul>
+
+  <h2>4. El karma no es dinero</h2>
+  <p>
+    El "karma" es una moneda puramente interna y simbólica. No tiene valor monetario real, no se puede comprar con
+    dinero, no se puede retirar ni canjear por dinero ni por ningún bien o servicio fuera de la app. Es solo un
+    marcador de juego entre amigos.
+  </p>
+
+  <h2>5. Qué no está permitido</h2>
+  <ul>
+    <li>Acosar, amenazar o humillar a otros usuarios.</li>
+    <li>Subir contenido ilegal, o que explote o sexualice a menores — esto se reporta inmediatamente a las autoridades competentes.</li>
+    <li>Usar bots, scripts o cualquier automatización para jugar, publicar o interactuar con la app.</li>
+    <li>Intentar explotar fallos del sistema de karma o de los juegos para obtener puntos de forma fraudulenta.</li>
+    <li>Suplantar la identidad de otra persona.</li>
+  </ul>
+  <p>
+    El incumplimiento de estas normas puede suponer la eliminación del contenido, la expulsión de un grupo o la
+    suspensión de la cuenta, a criterio de los administradores del grupo o nuestro.
+  </p>
+
+  <h2>6. Contenido que subes</h2>
+  <p>
+    El contenido que subes sigue siendo tuyo. Al publicarlo dentro de un grupo, autorizas a que los demás miembros
+    de ese grupo puedan verlo e interactuar con él (comentar, dar like, etc.) mientras sigas en el grupo y no lo
+    borres. Los administradores de un grupo pueden eliminar contenido que incumpla estas normas.
+  </p>
+
+  <h2>7. Reportes y bloqueos</h2>
+  <p>
+    Puedes reportar contenido o a otro usuario si crees que incumple estas normas — un administrador del grupo lo
+    revisará. También puedes bloquear a cualquier usuario para dejar de ver su contenido (y que él deje de ver el
+    tuyo), sin necesidad de dar explicaciones.
+  </p>
+
+  <h2>8. Disponibilidad del servicio</h2>
+  <p>
+    Hacemos lo posible por mantener la app disponible, pero no garantizamos un funcionamiento ininterrumpido. Puede
+    haber paradas por mantenimiento o incidencias técnicas.
+  </p>
+
+  <h2>9. Cambios en estos términos</h2>
+  <p>
+    Si cambiamos estos términos de forma relevante, te lo notificaremos dentro de la app antes de que entren en
+    vigor.
+  </p>
+
+  <h2>10. Contacto</h2>
+  <p>
+    Para cualquier duda sobre estos términos, escribe a <a href="mailto:{{ contactEmail }}">{{ contactEmail }}</a>.
+  </p>
+</ion-content>

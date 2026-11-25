@@ -1,0 +1,36 @@
+.empty-hint {
+  color: var(--muted);
+  margin: 0 16px;
+  font-size: 0.9em;
+}
+
+.rank-number {
+  flex: 0 0 20px;
+  font-family: var(--font-mono);
+  font-size: 0.75em;
+  color: var(--muted);
+  text-align: center;
+}
+
+.period-card {
+  margin: 0 0 20px;
+}
+
+.period-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 8px;
+
+  h2 {
+    margin: 0;
+    font-size: 1.05em;
+    font-weight: 800;
+  }
+}
+
+.period-average {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  color: var(--muted);
+}

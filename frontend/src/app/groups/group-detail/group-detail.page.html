@@ -1,0 +1,184 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content *ngIf="group">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Grupo · {{ group.name }}</p>
+    <h1 class="sub-header-title">Ajustes del <em>grupo</em></h1>
+  </div>
+
+  <div class="identity-block">
+    <div
+      class="identity-avatar avatar-tap"
+      [style.background]="group.avatar_url ? null : (group.theme_color || 'var(--pastel-blue)')"
+      [style.background-image]="group.avatar_url ? 'url(' + group.avatar_url + ')' : null"
+      (click)="openLightbox(group.avatar_url)"
+    >
+      <span *ngIf="!group.avatar_url">{{ initials(group.name) }}</span>
+    </div>
+    <label class="photo-btn" *ngIf="isAdmin" [class.disabled]="avatarBusy">
+      <ion-icon name="image-outline"></ion-icon>
+      cambiar
+      <input type="file" accept="image/*" [disabled]="avatarBusy" (change)="onAvatarSelected($event)" hidden />
+    </label>
+  </div>
+
+  <div class="color-picker-row" *ngIf="isAdmin">
+    <button
+      class="color-swatch"
+      *ngFor="let color of themeColors"
+      [style.background]="color"
+      [class.selected]="group.theme_color === color"
+      (click)="setThemeColor(color)"
+    ></button>
+  </div>
+
+  <p class="section-label">Básico</p>
+  <div class="settings-card">
+    <ng-container *ngIf="!editingInfo">
+      <div class="settings-field">
+        <ion-label>Nombre</ion-label>
+        <p class="settings-row-title">{{ group.name }}</p>
+      </div>
+      <div class="settings-field" *ngIf="group.description">
+        <ion-label>Descripción</ion-label>
+        <p class="settings-row-title">{{ group.description }}</p>
+      </div>
+      <div class="settings-field" *ngIf="isAdmin">
+        <ion-button fill="outline" size="small" (click)="toggleEditInfo()">
+          <ion-icon slot="start" name="create-outline"></ion-icon>
+          Editar
+        </ion-button>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="editingInfo">
+      <div class="settings-field">
+        <ion-label>Nombre del grupo</ion-label>
+        <ion-input [(ngModel)]="editName"></ion-input>
+      </div>
+      <div class="settings-field">
+        <ion-label>Descripción</ion-label>
+        <ion-textarea [(ngModel)]="editDescription" autoGrow="true"></ion-textarea>
+      </div>
+      <div class="settings-field edit-info-actions">
+        <ion-button fill="outline" (click)="toggleEditInfo()">Cancelar</ion-button>
+        <ion-button [disabled]="savingInfo || !editName.trim()" (click)="saveInfo()">
+          {{ savingInfo ? 'Guardando...' : 'Guardar' }}
+        </ion-button>
+      </div>
+    </ng-container>
+  </div>
+
+  <ng-container *ngIf="group.invite as invite">
+    <p class="section-label">Invitar</p>
+    <div class="invite-card">
+      <p class="settings-row-subtitle">Código de invitación</p>
+      <p class="invite-code">{{ invite.code }}</p>
+      <div class="edit-info-actions">
+        <button class="invite-copy-btn" (click)="shareInviteLink()">
+          <ion-icon name="share-outline"></ion-icon>
+          copiar enlace
+        </button>
+        <ion-button fill="outline" size="small" color="success" (click)="shareViaWhatsapp()">
+          <ion-icon slot="icon-only" name="logo-whatsapp"></ion-icon>
+        </ion-button>
+        <ion-button *ngIf="isAdmin" fill="outline" size="small" (click)="regenerateInvite()">
+          <ion-icon slot="start" name="refresh-outline"></ion-icon>
+          Regenerar
+        </ion-button>
+      </div>
+    </div>
+  </ng-container>
+
+  <p class="section-label">Fondo del grupo</p>
+  <div class="settings-card">
+    <div class="settings-field">
+      <div class="avatar-preview" *ngIf="group.wallpaper_url" [style.background-image]="'url(' + group.wallpaper_url + ')'"></div>
+      <ion-label *ngIf="!group.wallpaper_url">Sin fondo personalizado</ion-label>
+      <div class="edit-info-actions" *ngIf="isAdmin">
+        <label class="photo-btn" [class.disabled]="wallpaperBusy">
+          <ion-icon name="image-outline"></ion-icon>
+          cambiar
+          <input type="file" accept="image/*" [disabled]="wallpaperBusy" (change)="onWallpaperSelected($event)" hidden />
+        </label>
+        <ion-button *ngIf="group.wallpaper_url" fill="outline" size="small" color="danger" [disabled]="wallpaperBusy" (click)="removeWallpaper()">
+          Quitar
+        </ion-button>
+      </div>
+    </div>
+    <label class="settings-toggle-row" *ngIf="group.wallpaper_url">
+      <span class="settings-row-title">Ocultar fondo solo para mí</span>
+      <ion-toggle [checked]="group.pivot?.hide_wallpaper ?? false" (ionChange)="toggleWallpaperHidden()"></ion-toggle>
+    </label>
+  </div>
+
+  <p class="section-label">Miembros</p>
+  <div class="settings-card">
+    <div class="settings-row" *ngFor="let member of group.members">
+      <div
+        class="settings-row-icon tile-blue avatar-tap"
+        [style.background-image]="member.avatar_url ? 'url(' + member.avatar_url + ')' : null"
+        (click)="$event.stopPropagation(); openLightbox(member.avatar_url)"
+      >
+        <span *ngIf="!member.avatar_url">{{ initials(member.pivot.nickname || member.name) }}</span>
+      </div>
+      <div class="settings-row-body" (click)="openMemberActions(member)">
+        <p class="settings-row-title">{{ member.pivot.nickname || member.name }}</p>
+        <p class="settings-row-subtitle" *ngIf="member.pivot.nickname">{{ member.name }}</p>
+      </div>
+      <span class="sticker sticker--lime" *ngIf="isSuperAdmin(member)">Admin supremo</span>
+      <span class="sticker sticker--lime" *ngIf="!isSuperAdmin(member) && member.pivot.role === 'admin'">Admin</span>
+      <ion-icon
+        *ngIf="member.id !== currentUserId"
+        name="ellipsis-horizontal"
+        class="settings-row-trailing"
+        (click)="openMemberActions(member)"
+      ></ion-icon>
+    </div>
+  </div>
+
+  <ion-button expand="block" fill="outline" class="ion-margin-top" [routerLink]="['/groups', group.id, 'posts-archive']">
+    <ion-icon slot="start" name="albums-outline"></ion-icon>
+    Ver todos los posts
+  </ion-button>
+
+  <ion-button expand="block" fill="outline" [routerLink]="['/groups', group.id, 'ranking']">
+    <ion-icon slot="start" name="podium-outline"></ion-icon>
+    Ver ranking general (karma y contadores)
+  </ion-button>
+
+  <ion-button expand="block" fill="outline" [routerLink]="['/groups', group.id, 'karma-history']">
+    <ion-icon slot="start" name="calendar-outline"></ion-icon>
+    Ver historial de karma por mes
+  </ion-button>
+
+  <ion-button *ngIf="isAdmin" expand="block" fill="outline" [routerLink]="['/groups', group.id, 'reports']">
+    <ion-icon slot="start" name="flag-outline"></ion-icon>
+    Ver reportes del grupo
+  </ion-button>
+
+  <p class="section-label">Zona peligrosa</p>
+  <div class="danger-zone">
+    <ion-button expand="block" color="danger" fill="outline" (click)="leaveGroup()">
+      <ion-icon slot="start" name="exit-outline"></ion-icon>
+      Salir del grupo
+    </ion-button>
+    <ion-button expand="block" color="danger" fill="outline" *ngIf="isAdmin" (click)="deleteGroup()">
+      <ion-icon slot="start" name="trash-outline"></ion-icon>
+      Eliminar grupo
+    </ion-button>
+  </div>
+
+  <div *ngIf="lightboxUrl" class="lightbox-backdrop" (click)="closeLightbox()">
+    <img [src]="lightboxUrl" alt="Foto ampliada" (click)="$event.stopPropagation()" />
+    <button class="lightbox-close" (click)="closeLightbox()">
+      <ion-icon name="close-outline"></ion-icon>
+    </button>
+  </div>
+</ion-content>

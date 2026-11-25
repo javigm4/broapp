@@ -1,0 +1,64 @@
+<ion-content class="flash-content" [scrollY]="false">
+  <div class="flash-stage" *ngIf="!loading && currentFlash">
+    <div class="flash-progress-row">
+      <div class="progress-track" *ngFor="let f of currentGroup?.flashes; let i = index">
+        <div
+          class="progress-fill"
+          [style.width.%]="i < flashIndex ? 100 : (i === flashIndex ? progress * 100 : 0)"
+        ></div>
+      </div>
+    </div>
+
+    <div class="flash-header">
+      <div
+        class="flash-header-avatar"
+        [style.background-image]="currentGroup?.user?.avatar_url ? 'url(' + currentGroup!.user.avatar_url + ')' : null"
+      >
+        <span *ngIf="!currentGroup?.user?.avatar_url">{{ initials(currentGroup?.user?.nickname || currentGroup?.user?.name || '?') }}</span>
+      </div>
+      <div class="flash-header-body">
+        <p class="flash-header-name">{{ isMine ? 'Tú' : (currentGroup?.user?.nickname || currentGroup?.user?.name) }}</p>
+        <p class="flash-header-time">{{ timeAgo(currentFlash.created_at) }}</p>
+      </div>
+      <button *ngIf="isMine" class="flash-header-btn" (click)="deleteCurrent()" aria-label="Eliminar flash">
+        <ion-icon name="trash-outline"></ion-icon>
+      </button>
+      <button class="flash-header-btn" (click)="close()" aria-label="Cerrar">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </div>
+
+    <img class="flash-image" [src]="currentFlash.image_url" alt="Flash" />
+
+    <p class="flash-caption" *ngIf="currentFlash.caption">{{ currentFlash.caption }}</p>
+
+    <div class="flash-tap-zone flash-tap-prev" (click)="onTapZone('prev')"></div>
+    <div class="flash-tap-zone flash-tap-next" (click)="onTapZone('next')"></div>
+
+    <button *ngIf="isMine" class="flash-viewers-btn" (click)="openViewers()">
+      <ion-icon name="eye-outline"></ion-icon>
+      Vistas
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="flash-loading">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <div class="flash-viewers-sheet" *ngIf="showViewers" (click)="closeViewers()">
+    <div class="flash-viewers-card" (click)="$event.stopPropagation()">
+      <p class="flash-viewers-title">Vistas ({{ viewers.length }})</p>
+      <div class="flash-viewer-row" *ngFor="let v of viewers">
+        <div
+          class="flash-viewer-avatar"
+          [style.background-image]="v.user.avatar_url ? 'url(' + v.user.avatar_url + ')' : null"
+        >
+          <span *ngIf="!v.user.avatar_url">{{ initials(v.user.nickname || v.user.name) }}</span>
+        </div>
+        <span>{{ v.user.nickname || v.user.name }}</span>
+      </div>
+      <p *ngIf="!viewers.length" class="flash-viewers-empty">Todavía nadie lo ha visto.</p>
+      <ion-button expand="block" fill="clear" (click)="closeViewers()">Cerrar</ion-button>
+    </div>
+  </div>
+</ion-content>

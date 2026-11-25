@@ -1,0 +1,92 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/groups"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Planes</ion-title>
+    <ion-buttons slot="end">
+      <ion-button *ngIf="isAdmin" class="header-icon-button" (click)="toggleCreateForm()">
+        <ion-icon [name]="showCreateForm ? 'close' : 'add'"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="create-form" *ngIf="showCreateForm">
+    <ion-item>
+      <ion-label position="stacked">Título</ion-label>
+      <ion-input [(ngModel)]="newTitle" placeholder="Cena de grupo"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Lugar (opcional)</ion-label>
+      <ion-input [(ngModel)]="newLocation" placeholder="Casa de Diego"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Empieza</ion-label>
+      <ion-input type="datetime-local" [(ngModel)]="newStartsAt"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Termina (opcional)</ion-label>
+      <ion-input type="datetime-local" [(ngModel)]="newEndsAt"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Notas (opcional)</ion-label>
+      <ion-textarea [(ngModel)]="newDescription" autoGrow="true"></ion-textarea>
+    </ion-item>
+
+    <ion-button expand="block" [disabled]="creating || !newTitle.trim() || !newStartsAt" (click)="createPlan()">
+      Crear plan
+    </ion-button>
+  </div>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <div *ngIf="!loading && !plans.length" class="ion-text-center ion-padding">
+    <p>No hay planes programados en {{ groupName }} todavía.</p>
+  </div>
+
+  <ion-card *ngFor="let plan of plans; let i = index" class="plan-card" [class.alt]="i % 2 === 1">
+    <div class="ticket-stripe">
+      <span class="ticket-day">{{ plan.starts_at | date: 'EEE' }}</span>
+      <span class="ticket-date">{{ plan.starts_at | date: 'd' }}</span>
+      <span class="ticket-time">{{ plan.starts_at | date: 'HH:mm' }}</span>
+    </div>
+    <div class="ticket-body">
+      <ion-card-header>
+        <ion-card-subtitle *ngIf="plan.ends_at">
+          hasta {{ plan.ends_at | date: (sameDay(plan) ? 'HH:mm' : "EEE d MMM, HH:mm") }}
+        </ion-card-subtitle>
+        <ion-card-title>{{ plan.title }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p *ngIf="plan.location" class="plan-location">
+          <ion-icon name="location-outline"></ion-icon>
+          {{ plan.location }}
+        </p>
+        <p *ngIf="plan.description" class="plan-description">{{ plan.description }}</p>
+        <p class="plan-creator" *ngIf="plan.creator">Organiza {{ plan.creator.nickname || plan.creator.name }}</p>
+
+        <div class="calendar-buttons">
+          <ion-button size="small" (click)="addToCalendar(plan)">
+            <ion-icon slot="start" name="calendar-outline"></ion-icon>
+            Añadir al calendario
+          </ion-button>
+          <ion-button size="small" fill="outline" [routerLink]="[plan.id, 'chat']" [queryParams]="{ title: plan.title }">
+            <ion-icon slot="start" name="chatbubbles-outline"></ion-icon>
+            Chat
+          </ion-button>
+          <ion-button *ngIf="isAdmin" size="small" fill="clear" color="danger" (click)="deletePlan(plan)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </div>
+  </ion-card>
+</ion-content>

@@ -1,0 +1,65 @@
+.create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  padding: 16px;
+  background: var(--card);
+}
+
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vote-card {
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--lime);
+}
+
+.option {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--lime);
+  transition: width 0.3s ease;
+}
+
+.option-btn {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 15px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+
+  &.selected {
+    border-color: var(--lime);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+  }
+}
+
+.vote-meta {
+  font-size: 0.8em;
+  color: var(--muted);
+  margin: 4px 0 0;
+}

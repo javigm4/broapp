@@ -1,0 +1,150 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Blackjack · {{ karmaPoints }} karma</p>
+    <h1 class="sub-header-title">21</h1>
+  </div>
+
+  <ion-item class="multiplayer-toggle" lines="none">
+    <ion-label>
+      <strong>Multijugador</strong>
+      <p>En la misma mesa que el resto del grupo, por turnos</p>
+    </ion-label>
+    <ion-toggle [checked]="multiplayer" (ionChange)="toggleMultiplayer($event.detail.checked)"></ion-toggle>
+  </ion-item>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <!-- Waiting room: multiplayer is on and someone else currently has the table — watch their hand live -->
+  <div class="waiting-room" *ngIf="!loading && isWaitingForTable">
+    <div class="spectator-header">
+      <div class="avatar spectator-avatar" [style.background-image]="lobby?.active_user_avatar ? 'url(' + lobby?.active_user_avatar + ')' : null">
+        <span *ngIf="!lobby?.active_user_avatar">{{ (lobby?.active_user_name ?? '?')[0] }}</span>
+      </div>
+      <div>
+        <p class="waiting-title">{{ lobby?.active_user_name }}</p>
+        <p class="live-badge"><span class="dot"></span>en directo</p>
+      </div>
+      <span class="turn-clock" *ngIf="turnSeconds !== null" [class.low]="turnSeconds <= 7">{{ turnSeconds }}s</span>
+    </div>
+
+    <div class="table" *ngIf="lobby?.active_hand as hand">
+      <div class="hand">
+        <p class="hand-label">Crupier {{ hand.dealer_value ? '· ' + hand.dealer_value : '' }}</p>
+        <div class="cards">
+          <div class="card" *ngFor="let c of hand.dealer_cards" [class.red]="isRed(c)">
+            <span>{{ cardRank(c) }}</span>
+            <span class="suit">{{ cardSuit(c) }}</span>
+          </div>
+          <div class="card face-down" *ngIf="hand.status === 'player_turn'"></div>
+        </div>
+      </div>
+
+      <div class="hand">
+        <p class="hand-label">{{ lobby?.active_user_name }} · {{ hand.player_value }} · apuesta {{ hand.bet }}</p>
+        <div class="cards">
+          <div class="card" *ngFor="let c of hand.player_cards" [class.red]="isRed(c)">
+            <span>{{ cardRank(c) }}</span>
+            <span class="suit">{{ cardSuit(c) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="result-banner"
+        *ngIf="hand.status === 'finished'"
+        [class.win-banner]="hand.outcome === 'win' || hand.outcome === 'blackjack'"
+        [class.lose-banner]="hand.outcome === 'lose'"
+      >
+        <p class="outcome">{{ spectatorOutcomeLabel }}</p>
+        <p class="payout" [class.positive]="(hand.payout ?? 0) > 0" [class.negative]="(hand.payout ?? 0) < 0">
+          {{ (hand.payout ?? 0) > 0 ? '+' : '' }}{{ hand.payout }} karma
+        </p>
+      </div>
+    </div>
+
+    <p class="hint-text lobby-status" *ngIf="myQueuePosition > 0">
+      Estás en la cola, posición {{ myQueuePosition }} de {{ lobby?.queue?.length }}
+    </p>
+    <div class="queue-list" *ngIf="lobby?.queue?.length">
+      <div class="queue-row" *ngFor="let p of lobby?.queue; let i = index" [class.me]="p.user_id === currentUserId">
+        <span class="queue-num">{{ i + 1 }}</span>
+        <div class="avatar" [style.background-image]="p.avatar_url ? 'url(' + p.avatar_url + ')' : null">
+          <span *ngIf="!p.avatar_url">{{ p.name[0] }}</span>
+        </div>
+        <span>{{ p.user_id === currentUserId ? 'Tú' : p.name }}</span>
+      </div>
+    </div>
+    <ion-button expand="block" fill="outline" (click)="toggleMultiplayer(false)">Jugar solo</ion-button>
+  </div>
+
+  <!-- The hand itself — identical whether you're playing solo or it's your turn at the shared table -->
+  <ng-container *ngIf="!loading && !isWaitingForTable">
+    <p class="hint-text lobby-status own-clock" *ngIf="multiplayer && turnSeconds !== null">
+      <span class="turn-clock" [class.low]="turnSeconds <= 7">{{ turnSeconds }}s</span> para decidir o te echan de la mesa
+    </p>
+
+    <div class="bet-form" *ngIf="!game">
+      <ion-item>
+        <ion-label position="stacked">Apuesta (karma)</ion-label>
+        <ion-input type="number" [(ngModel)]="bet" [min]="1" [max]="maxBet"></ion-input>
+      </ion-item>
+      <ion-button expand="block" [disabled]="busy || bet < 1 || bet > karmaPoints" (click)="deal()">Repartir</ion-button>
+      <p class="hint-text" *ngIf="bet > karmaPoints">No tienes suficiente karma para esa apuesta.</p>
+      <p class="hint-text" *ngIf="karmaPoints === 0">Necesitas karma para poder jugar.</p>
+      <p class="hint-text lobby-status" *ngIf="multiplayer && (lobby?.queue?.length ?? 0) > 0">
+        Es tu turno en la mesa — {{ lobby?.queue?.length }} esperando después de ti.
+      </p>
+    </div>
+
+    <div class="table" *ngIf="game">
+      <div class="hand">
+        <p class="hand-label">Crupier {{ game.dealer_value ? '· ' + game.dealer_value : '' }}</p>
+        <div class="cards">
+          <div class="card" *ngFor="let c of game.dealer_cards" [class.red]="isRed(c)">
+            <span>{{ cardRank(c) }}</span>
+            <span class="suit">{{ cardSuit(c) }}</span>
+          </div>
+          <div class="card face-down" *ngIf="game.status === 'player_turn'"></div>
+        </div>
+      </div>
+
+      <div class="hand">
+        <p class="hand-label">Tú · {{ game.player_value }}</p>
+        <div class="cards">
+          <div class="card" *ngFor="let c of game.player_cards" [class.red]="isRed(c)">
+            <span>{{ cardRank(c) }}</span>
+            <span class="suit">{{ cardSuit(c) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions" *ngIf="game.status === 'player_turn'">
+        <ion-button [disabled]="busy" (click)="hit()">Pedir carta</ion-button>
+        <ion-button [disabled]="busy" fill="outline" (click)="stand()">Plantarse</ion-button>
+      </div>
+
+      <div
+        class="result-banner"
+        *ngIf="game.status === 'finished'"
+        [class.win-banner]="game.outcome === 'win' || game.outcome === 'blackjack'"
+        [class.lose-banner]="game.outcome === 'lose'"
+      >
+        <p class="outcome">{{ outcomeLabel }}</p>
+        <p class="payout" [class.positive]="(game.payout ?? 0) > 0" [class.negative]="(game.payout ?? 0) < 0">
+          {{ (game.payout ?? 0) > 0 ? '+' : '' }}{{ game.payout }} karma
+        </p>
+        <ion-button expand="block" (click)="playAgain()">Jugar otra mano</ion-button>
+      </div>
+    </div>
+  </ng-container>
+</ion-content>

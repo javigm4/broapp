@@ -1,0 +1,161 @@
+.counters-content {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 18px;
+  --padding-bottom: 24px;
+}
+
+.create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  padding: 16px;
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--lime);
+}
+
+.counters-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.counter-card {
+  position: relative;
+  min-height: 184px;
+  border-radius: 26px;
+  border: 1.5px solid var(--line);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  background: var(--card);
+
+  &.group {
+    color: var(--text);
+  }
+
+  &.individual {
+    background: var(--pastel-pink);
+    color: var(--on-accent);
+
+    .counter-value {
+      color: var(--on-accent);
+    }
+
+    .counter-subject,
+    .counter-name {
+      color: rgba(17, 17, 16, 0.6);
+    }
+  }
+}
+
+.streak-badge {
+  align-self: flex-start;
+  margin: 2px 0 0;
+}
+
+.delete-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 28px;
+  height: 28px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  color: inherit;
+  opacity: 0.75;
+  font-size: 1em;
+  padding: 0;
+}
+
+.counter-name {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05em;
+}
+
+.counter-heading {
+  padding-right: 40px;
+}
+
+.counter-kind {
+  margin: 3px 0 0;
+  font-size: 0.72em;
+  color: var(--muted);
+  text-transform: none;
+}
+
+.counter-subject {
+  font-size: 0.8em;
+  opacity: 0.8;
+}
+
+.counter-value {
+  font-size: 4.2em;
+  line-height: 1;
+  letter-spacing: -3px;
+  margin: 10px 0 12px;
+  font-weight: 700;
+}
+
+.countdown-value {
+  font-size: 1.6em;
+}
+
+.counter-buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  ion-button {
+    margin: 0;
+    height: 42px;
+    --border-radius: 14px;
+  }
+
+  .counter-decrement {
+    width: 44px;
+    --background: transparent;
+    --border-width: 1.5px;
+    --border-color: var(--line);
+    --color: currentColor;
+    --box-shadow: none;
+  }
+
+  .counter-increment {
+    flex: 1;
+  }
+}
+
+.ranking-link {
+  align-self: flex-start;
+  margin-top: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+ion-item {
+  --background: transparent;
+  --border-color: var(--broapp-border);
+  --color: var(--broapp-text);
+}
+
+@media (min-width: 640px) {
+  .counters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

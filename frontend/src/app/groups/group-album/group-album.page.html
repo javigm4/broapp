@@ -1,0 +1,226 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Álbum</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Añadir foto nueva</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <label class="gallery-btn" [class.disabled]="uploadingFromGallery">
+        <ion-icon name="images-outline"></ion-icon>
+        {{ uploadingFromGallery ? 'Subiendo...' : 'Elegir de la galería' }}
+        <input type="file" accept="image/*" multiple [disabled]="uploadingFromGallery" (change)="onGalleryFileSelected($event)" hidden />
+      </label>
+      <p class="upload-hint">Máximo {{ maxGalleryUpload }} fotos a la vez.</p>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="pack-card-cta">
+    <ion-card-content>
+      <div class="envelope-art"><div class="envelope-flap"></div></div>
+      <ion-card-title>Sobre de cromos</ion-card-title>
+      <p>Te da hasta 7 fotos aleatorias del grupo.</p>
+      <ion-button expand="block" [disabled]="openingPack" (click)="openPack()">
+        {{ openingPack ? 'abriendo...' : 'abrir · 20 karma' }}
+      </ion-button>
+      <ion-button
+        expand="block"
+        fill="outline"
+        color="success"
+        [disabled]="openingFreePack || freePackClaimedToday"
+        (click)="openFreePack()"
+      >
+        <ion-icon slot="start" name="gift-outline"></ion-icon>
+        {{ freePackClaimedToday ? 'sobre gratis ya abierto hoy' : openingFreePack ? 'abriendo...' : 'sobre gratis de hoy' }}
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="folder-card">
+    <button class="folder-header" (click)="toggleDuplicates()">
+      <ion-icon [name]="duplicatesOpen ? 'folder-open-outline' : 'folder-outline'"></ion-icon>
+      <span class="folder-title">Carpeta de repetidos</span>
+      <ion-badge color="warning">{{ duplicatePhotos.length }}</ion-badge>
+      <ion-icon class="chevron" [name]="duplicatesOpen ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
+    </button>
+
+    <ion-card-content *ngIf="duplicatesOpen">
+      <p *ngIf="!duplicatePhotos.length" class="empty-hint">
+        Todavía no tienes cromos repetidos. Se irán guardando aquí a medida que abras sobres.
+      </p>
+      <div class="duplicate-grid" *ngIf="duplicatePhotos.length">
+        <div class="duplicate-item" *ngFor="let photo of duplicatePhotos">
+          <img [src]="photo.image_url" [alt]="'Repetida ' + photo.id" />
+          <ion-badge color="warning">{{ photo.count }}x</ion-badge>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <div *ngIf="revealVisible" class="pack-reveal-backdrop" (click)="closePackReveal()">
+    <div class="pack-reveal" (click)="$event.stopPropagation()">
+      <div class="pack-header-row">
+        <span class="pack-title">{{ packOpening ? 'Abriendo sobre' : 'Sobre abierto' }}</span>
+        <ion-button *ngIf="!packOpening" fill="clear" color="light" (click)="closePackReveal()">Aceptar</ion-button>
+      </div>
+
+      <div *ngIf="packOpening" class="pack-opening-stage">
+        <div class="closed-pack">
+          <div class="closed-pack-top"></div>
+          <div class="closed-pack-body"></div>
+        </div>
+        <p class="opening-copy">Se está abriendo el sobre...</p>
+      </div>
+
+      <div *ngIf="!packOpening" class="pack-grid">
+        <div class="pack-card" *ngFor="let card of revealCards; let i = index" [style.animationDelay.ms]="i * 160">
+          <img [src]="card.image_url" [alt]="'Cromo ' + card.id" />
+        </div>
+      </div>
+
+      <ion-button *ngIf="!packOpening" expand="block" class="pack-accept" (click)="closePackReveal()">Aceptar</ion-button>
+    </div>
+  </div>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Intercambio de cromos</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item>
+        <ion-select placeholder="Selecciona a quién" [(ngModel)]="tradeToUserId">
+          <ion-select-option *ngFor="let member of members" [value]="member.id">
+            {{ member.pivot.nickname || member.name }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item>
+        <ion-select placeholder="Ofreces un repetido" [(ngModel)]="offeredPhotoId">
+          <ion-select-option *ngFor="let photo of duplicatePhotos" [value]="photo.id">
+            {{ photo.id }} · {{ photo.image_url | slice:0:25 }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item>
+        <ion-select placeholder="Pides otra foto" [(ngModel)]="requestedPhotoId">
+          <ion-select-option *ngFor="let photo of ownedPhotos" [value]="photo.id">
+            {{ photo.id }} · {{ photo.image_url | slice:0:25 }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-button expand="block" fill="solid" [disabled]="proposingTrade || !tradeToUserId || !offeredPhotoId || !requestedPhotoId" (click)="proposeTrade()">
+        {{ proposingTrade ? 'Enviando...' : 'Solicitar intercambio' }}
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="trades.length">
+    <ion-card-header>
+      <ion-card-title>Intercambios</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div *ngFor="let trade of trades" class="trade-item" [class.trade-resolved]="trade.status !== 'pending'">
+        <div class="trade-swap">
+          <div class="trade-photo">
+            <img [src]="trade.offeredPhoto?.image_url" alt="Cromo ofrecido" />
+            <span class="trade-owner">{{ trade.from_user_id === currentUserId ? 'Tú' : (trade.fromUser?.nickname || trade.fromUser?.name) }}</span>
+          </div>
+          <ion-icon name="swap-horizontal-outline" class="trade-arrow"></ion-icon>
+          <div class="trade-photo">
+            <img [src]="trade.requestedPhoto?.image_url" alt="Cromo pedido" />
+            <span class="trade-owner">{{ trade.to_user_id === currentUserId ? 'Tú' : (trade.toUser?.nickname || trade.toUser?.name) }}</span>
+          </div>
+        </div>
+
+        <p class="trade-status" *ngIf="trade.status !== 'pending'">
+          {{
+            trade.status === 'accepted' ? 'Intercambio completado' : trade.status === 'declined' ? 'Rechazado' : 'Cancelado'
+          }}
+        </p>
+
+        <div class="trade-actions" *ngIf="trade.status === 'pending'">
+          <ng-container *ngIf="trade.to_user_id === currentUserId">
+            <ion-button size="small" color="success" [disabled]="tradeBusy" (click)="acceptTrade(trade)">Aceptar</ion-button>
+            <ion-button size="small" fill="outline" color="medium" [disabled]="tradeBusy" (click)="declineTrade(trade)">
+              Rechazar
+            </ion-button>
+          </ng-container>
+          <ion-button
+            *ngIf="trade.from_user_id === currentUserId"
+            size="small"
+            fill="clear"
+            color="danger"
+            [disabled]="tradeBusy"
+            (click)="cancelTrade(trade)"
+          >
+            Cancelar
+          </ion-button>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <div *ngIf="!loading && !photos.length" class="ion-text-center ion-padding">
+    <p>Este álbum está vacío todavía. Sube una foto o abre un sobre para empezar.</p>
+  </div>
+
+  <ng-container *ngIf="!loading && photos.length">
+    <p class="album-progress">{{ ownedPhotos.length }}/{{ photos.length }}</p>
+    <div class="album-grid">
+      <div
+        class="album-slot"
+        [class.filled]="(photo.count ?? 0) > 0"
+        [class.admin-peek]="isAdmin && !(photo.count ?? 0)"
+        *ngFor="let photo of pagedPhotos"
+        (click)="openLightbox(photo)"
+      >
+        <div class="slot-number">{{ photo.id }}</div>
+        <img *ngIf="(photo.count ?? 0) > 0 || isAdmin" [src]="photo.image_url" [alt]="'Foto del álbum ' + photo.id" />
+        <ion-icon *ngIf="!(photo.count ?? 0) && !isAdmin" name="lock-closed-outline" class="lock-icon"></ion-icon>
+        <ion-icon *ngIf="!(photo.count ?? 0) && isAdmin" name="eye-outline" class="admin-peek-icon"></ion-icon>
+        <ion-badge *ngIf="photo.count ?? 0" color="success" class="slot-badge">{{ photo.count }}x</ion-badge>
+      </div>
+    </div>
+
+    <div class="pager" *ngIf="totalPages > 1">
+      <ion-button fill="clear" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+        <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+      </ion-button>
+      <span class="pager-label">Página {{ currentPage }} de {{ totalPages }}</span>
+      <ion-button fill="clear" [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+        <ion-icon slot="icon-only" name="chevron-forward-outline"></ion-icon>
+      </ion-button>
+    </div>
+  </ng-container>
+
+  <div *ngIf="selectedPhoto" class="lightbox-backdrop" (click)="closeLightbox()">
+    <img [src]="selectedPhoto.image_url" [alt]="'Foto del álbum ' + selectedPhoto.id" (click)="$event.stopPropagation()" />
+    <ion-button fill="clear" color="light" class="lightbox-close" (click)="closeLightbox()">
+      <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+    </ion-button>
+    <ion-button
+      *ngIf="isAdmin"
+      fill="clear"
+      color="danger"
+      class="lightbox-delete"
+      (click)="$event.stopPropagation(); deletePhoto(selectedPhoto)"
+    >
+      <ion-icon slot="start" name="trash-outline"></ion-icon>
+      Eliminar foto
+    </ion-button>
+  </div>
+</ion-content>

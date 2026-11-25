@@ -1,0 +1,48 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/groups"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Notificaciones</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openPreferences()">
+        <ion-icon name="options-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="notifications-content">
+  <ion-button
+    *ngIf="notifications.length"
+    fill="clear"
+    size="small"
+    class="ion-margin-bottom"
+    (click)="markAllRead()"
+  >
+    Marcar todas como leídas
+  </ion-button>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <div *ngIf="!loading && !notifications.length" class="ion-text-center ion-padding">
+    <p>No tienes notificaciones todavía.</p>
+  </div>
+
+  <ion-list class="notification-list">
+    <ion-item
+      button
+      *ngFor="let notification of notifications"
+      [class.unread]="!notification.read_at"
+      (click)="openNotification(notification)"
+    >
+      <ion-label>
+        <p class="label">{{ label(notification) }}</p>
+        <p class="date">{{ notification.created_at | date: 'short' }}</p>
+      </ion-label>
+      <ion-icon *ngIf="!notification.read_at" name="ellipse" color="primary" slot="end"></ion-icon>
+    </ion-item>
+  </ion-list>
+</ion-content>

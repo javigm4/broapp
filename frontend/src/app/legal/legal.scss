@@ -1,0 +1,27 @@
+.legal-content {
+  h2 {
+    font-size: 1.05em;
+    margin-top: 22px;
+    margin-bottom: 6px;
+  }
+
+  p,
+  li {
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  ul {
+    padding-left: 20px;
+  }
+
+  a {
+    color: var(--ion-color-primary);
+  }
+}
+
+.legal-updated {
+  color: var(--muted);
+  font-size: 0.85em;
+  margin-bottom: 12px;
+}

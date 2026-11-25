@@ -1,0 +1,47 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/groups"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="sub-header">
+    <p class="sub-header-kicker">Grupo · {{ groupName }}</p>
+    <h1 class="sub-header-title">Más <em>cosas</em></h1>
+  </div>
+
+  <a class="premium-card" [routerLink]="['/groups', groupId, 'premium']">
+    <div class="premium-sticker">PRO</div>
+    <div>
+      <p class="premium-title">Suscripción Premium</p>
+      <p class="premium-benefit">Desbloquea todo lo que este grupo puede hacer.</p>
+    </div>
+    <button class="premium-cta">ver</button>
+  </a>
+
+  <ng-container *ngFor="let section of sections">
+    <p class="section-label">{{ section.label }}</p>
+    <div class="settings-card">
+      <a
+        class="settings-row"
+        *ngFor="let item of section.items"
+        [class.disabled]="item.comingSoon"
+        [attr.disabled]="item.comingSoon ? true : null"
+        [routerLink]="!item.comingSoon && item.route ? ['/groups', groupId, item.route] : null"
+      >
+        <div class="settings-row-icon" [ngClass]="'tile-' + item.tile">
+          <ion-icon [name]="item.icon"></ion-icon>
+        </div>
+        <div class="settings-row-body">
+          <p class="settings-row-title">{{ item.label }}</p>
+        </div>
+        <div class="settings-row-trailing">
+          <span class="sticker" *ngIf="item.comingSoon">Próximamente</span>
+          <ion-icon *ngIf="!item.comingSoon" name="chevron-forward-outline"></ion-icon>
+        </div>
+      </a>
+    </div>
+  </ng-container>
+</ion-content>

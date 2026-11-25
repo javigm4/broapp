@@ -1,0 +1,55 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Grupo · {{ group?.name }}</p>
+    <h1 class="sub-header-title">Ranking <em>general</em></h1>
+  </div>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <p class="section-label">Karma</p>
+    <div class="settings-card">
+      <div class="settings-row" *ngFor="let member of karmaRanking; let i = index">
+        <span class="rank-number">#{{ i + 1 }}</span>
+        <div
+          class="settings-row-icon tile-lime"
+          [style.background-image]="member.avatar_url ? 'url(' + member.avatar_url + ')' : null"
+        >
+          <span *ngIf="!member.avatar_url">{{ initials(member.pivot.nickname || member.name) }}</span>
+        </div>
+        <div class="settings-row-body">
+          <p class="settings-row-title">{{ member.pivot.nickname || member.name }}</p>
+        </div>
+        <div class="settings-row-trailing">{{ member.pivot.karma_points }}</div>
+      </div>
+    </div>
+
+    <p class="section-label">Actividad en contadores</p>
+    <div class="settings-card" *ngIf="counterRanking.length">
+      <div class="settings-row" *ngFor="let row of counterRanking; let i = index">
+        <span class="rank-number">#{{ i + 1 }}</span>
+        <div
+          class="settings-row-icon tile-orange"
+          [style.background-image]="row.avatar_url ? 'url(' + row.avatar_url + ')' : null"
+        >
+          <span *ngIf="!row.avatar_url">{{ initials(row.name) }}</span>
+        </div>
+        <div class="settings-row-body">
+          <p class="settings-row-title">{{ row.name }}</p>
+        </div>
+        <div class="settings-row-trailing">{{ row.total }}</div>
+      </div>
+    </div>
+    <p class="empty-hint" *ngIf="!counterRanking.length">Todavía no hay actividad en los contadores del grupo.</p>
+  </ng-container>
+</ion-content>

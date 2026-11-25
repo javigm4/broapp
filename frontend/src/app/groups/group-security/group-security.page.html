@@ -1,0 +1,42 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/groups"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Seguridad</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-item lines="none" class="sharing-item">
+    <ion-label>
+      Compartir mi ubicación
+      <p *ngIf="geoError" class="geo-error">{{ geoError }}</p>
+    </ion-label>
+    <ion-toggle slot="end" [checked]="sharing" [disabled]="loading" (ionChange)="toggleSharing()"></ion-toggle>
+  </ion-item>
+
+  <div #mapEl class="map"></div>
+
+  <p class="hint">
+    Verás aquí a los colegas del grupo que también compartan su ubicación. Te avisaremos en cuanto alguien
+    esté a menos de 500&nbsp;m de ti, y de nuevo cada 100&nbsp;m que se acerque más.
+  </p>
+  <p class="hint" *ngIf="isNativeApp">
+    Sigue funcionando con la pantalla apagada o cambiando de app — verás un aviso permanente mientras
+    esté activo. Eso sí: si cierras BroApp del todo (deslizarla fuera de recientes), se para. Para que
+    dure más antes de que el móvil la mate en segundo plano, desactiva la optimización de batería.
+  </p>
+  <ion-button expand="block" fill="outline" size="small" *ngIf="isNativeApp && sharing" (click)="requestBatteryExemption()">
+    Desactivar optimización de batería
+  </ion-button>
+
+  <ion-button expand="block" color="danger" class="sos-button" [disabled]="sosBusy" (click)="confirmSos()">
+    <ion-icon slot="start" name="alert-circle-outline"></ion-icon>
+    {{ sosBusy ? 'Buscando...' : 'SOS: llamar al más cercano' }}
+  </ion-button>
+  <p class="hint">
+    Llama automáticamente al colega del grupo que esté más cerca de ti ahora mismo (necesita tener el
+    teléfono añadido en su perfil y la ubicación compartida).
+  </p>
+</ion-content>

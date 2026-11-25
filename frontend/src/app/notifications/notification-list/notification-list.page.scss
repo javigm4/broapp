@@ -1,0 +1,33 @@
+.notifications-content {
+  --padding-start: 16px;
+  --padding-end: 16px;
+}
+
+ion-list.notification-list {
+  background: transparent;
+  padding: 0;
+}
+
+ion-item.unread {
+  --background: var(--broapp-ink-inset);
+  --border-color: rgba(255, 61, 129, 0.3);
+  --color: var(--broapp-text);
+  border-radius: 16px;
+  margin-bottom: 8px;
+
+  .label {
+    font-weight: 600;
+  }
+}
+
+ion-item:not(.unread) {
+  --background: transparent;
+  --border-color: var(--line);
+  border-radius: 16px;
+  margin-bottom: 8px;
+}
+
+.date {
+  font-size: 0.8em;
+  color: var(--broapp-text-muted);
+}

@@ -1,0 +1,31 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding" (window:keydown)="onKeydown($event)">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Flappy · {{ karmaEarned }} karma esta partida</p>
+    <h1 class="sub-header-title">Flappy Bird</h1>
+  </div>
+
+  <div class="score-row">
+    <span>Puntos: <strong>{{ score }}</strong></span>
+    <span>Récord: <strong>{{ best }}</strong></span>
+  </div>
+
+  <div class="board-wrap" [class.shake]="gameOver" (click)="flap()">
+    <canvas #board width="300" height="420"></canvas>
+
+    <div class="board-overlay" *ngIf="!running">
+      <p class="overlay-title" *ngIf="gameOver">¡Choque! {{ score }} puntos</p>
+      <p class="overlay-title" *ngIf="!gameOver && !score">Toca para volar</p>
+      <ion-button (click)="start(); $event.stopPropagation()">{{ gameOver ? 'Reintentar' : 'Empezar' }}</ion-button>
+    </div>
+  </div>
+
+  <p class="hint-text">Toca la pantalla para subir. Ganas 1 karma por cada tubería que pases.</p>
+</ion-content>

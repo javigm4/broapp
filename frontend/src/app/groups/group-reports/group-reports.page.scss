@@ -1,0 +1,15 @@
+.empty-hint {
+  color: var(--muted);
+  text-align: center;
+  padding: 24px 16px;
+}
+
+.report-row {
+  align-items: flex-start;
+}
+
+.report-reason {
+  margin: 4px 0;
+  font-size: 0.9em;
+  color: var(--text);
+}

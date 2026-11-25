@@ -1,0 +1,13 @@
+.empty-hint {
+  color: var(--muted);
+  margin: 0 16px;
+  font-size: 0.9em;
+}
+
+.rank-number {
+  flex: 0 0 20px;
+  font-family: var(--font-mono);
+  font-size: 0.75em;
+  color: var(--muted);
+  text-align: center;
+}

@@ -1,0 +1,65 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ groupName }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="archive-content">
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <div *ngIf="!loading && !posts.length" class="ion-text-center ion-padding">
+    <p>Este grupo todavía no tiene historial.</p>
+  </div>
+
+  <ion-card *ngFor="let post of posts" class="post-card" [class.confession]="post.is_anonymous">
+    <ion-card-header>
+      <ion-badge *ngIf="post.is_anonymous" color="tertiary" class="confession-badge">
+        <ion-icon name="eye-off-outline"></ion-icon>
+        Confesión anónima
+      </ion-badge>
+      <ion-card-subtitle *ngIf="!post.is_anonymous">
+        {{ post.author?.nickname || post.author?.name }} · {{ post.created_at | date: 'short' }}
+      </ion-card-subtitle>
+      <ion-card-subtitle *ngIf="post.is_anonymous">
+        {{ post.created_at | date: 'short' }}
+      </ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <p class="post-body" *ngIf="post.body">{{ post.body }}</p>
+      <img class="post-image" *ngIf="post.image_path" [src]="post.image_path" alt="Foto de la publicación" />
+
+      <div class="post-actions">
+        <ion-button fill="clear" size="small" (click)="toggleLike(post)">
+          <ion-icon [name]="post.liked_by_me ? 'heart' : 'heart-outline'" slot="start"></ion-icon>
+          {{ post.likes_count ?? 0 }}
+        </ion-button>
+        <ion-button fill="clear" size="small" disabled>
+          <ion-icon name="chatbubble-outline" slot="start"></ion-icon>
+          {{ post.comments?.length ?? 0 }}
+        </ion-button>
+        <ion-button *ngIf="canDelete(post)" fill="clear" size="small" color="danger" (click)="deletePost(post)">
+          <ion-icon name="trash-outline"></ion-icon>
+        </ion-button>
+      </div>
+
+      <p class="likers-summary" *ngIf="post.likes?.length" (click)="showLikers(post)">
+        {{ likersSummary(post) }}
+      </p>
+
+      <div class="comments" *ngIf="post.comments?.length">
+        <div class="comment" *ngFor="let comment of post.comments">
+          <strong>{{ comment.author?.nickname || comment.author?.name }}</strong> {{ comment.body }}
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-infinite-scroll (ionInfinite)="loadMore($event)">
+    <ion-infinite-scroll-content loadingText="Cargando más..."></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+</ion-content>

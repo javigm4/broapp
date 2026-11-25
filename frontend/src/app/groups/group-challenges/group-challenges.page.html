@@ -1,0 +1,71 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Retos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button *ngIf="isAdmin" class="header-icon-button" (click)="toggleCreateForm()">
+        <ion-icon [name]="showCreateForm ? 'close' : 'add'"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="create-form" *ngIf="showCreateForm">
+    <ion-item>
+      <ion-label position="stacked">Reto</ion-label>
+      <ion-input [(ngModel)]="newTitle" placeholder="Bébete 5 cervezas seguidas"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label position="stacked">Detalles (opcional)</ion-label>
+      <ion-textarea [(ngModel)]="newDescription" autoGrow="true"></ion-textarea>
+    </ion-item>
+    <ion-item>
+      <ion-label position="stacked">Puntos de karma</ion-label>
+      <ion-input type="number" [(ngModel)]="newKarmaReward" min="1"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label>Para quién</ion-label>
+      <ion-select [(ngModel)]="newTargetUserId" placeholder="Reto general (cualquiera)">
+        <ion-select-option [value]="null">Reto general</ion-select-option>
+        <ion-select-option *ngFor="let member of members" [value]="member.id">
+          {{ member.pivot.nickname || member.name }}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+    <ion-button expand="block" [disabled]="creating || !newTitle.trim()" (click)="createChallenge()">Crear reto</ion-button>
+  </div>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <div *ngIf="!loading && !challenges.length" class="ion-text-center ion-padding">
+    <p>No hay retos todavía.</p>
+  </div>
+
+  <ion-card *ngFor="let challenge of challenges" class="challenge-card" [class.completed]="challenge.status === 'completed'">
+    <ion-card-header>
+      <ion-card-subtitle>
+        {{ challenge.target ? 'Para ' + (challenge.target.nickname || challenge.target.name) : 'Reto general' }} · +{{ challenge.karma_reward }} karma
+        <span *ngIf="challenge.source === 'ai'"> · 🤖 IA</span>
+        <span *ngIf="challenge.source === 'daily'"> · 📅 del día</span>
+      </ion-card-subtitle>
+      <ion-card-title>{{ challenge.title }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p class="description-text" *ngIf="challenge.description">{{ challenge.description }}</p>
+
+      <ion-badge *ngIf="challenge.status === 'completed'" color="success">
+        Completado por {{ challenge.completer?.nickname || challenge.completer?.name }}
+      </ion-badge>
+
+      <ion-button *ngIf="canComplete(challenge) && challenge.status === 'pending'" size="small" fill="outline" (click)="complete(challenge)">
+        <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+        Marcar completado
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

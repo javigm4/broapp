@@ -1,0 +1,79 @@
+.sharing-item {
+	--background: transparent;
+
+	ion-toggle {
+		--handle-background-checked: var(--bg);
+	}
+
+	ion-toggle::part(track) {
+		border: 1.5px solid var(--line);
+	}
+}
+
+.geo-error {
+	color: var(--orange);
+	font-size: 0.8em;
+	margin-top: 4px;
+}
+
+.map {
+	height: 50vh;
+	margin: 12px 16px;
+	border-radius: 22px;
+	overflow: hidden;
+	border: 1.5px solid var(--line);
+
+	// Leaflet renders its tiles/controls outside Angular's view encapsulation,
+	// so this dark-mode filter trick needs ::ng-deep to actually reach them.
+	::ng-deep .leaflet-tile-pane {
+		filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+	}
+
+	::ng-deep .leaflet-container {
+		background: var(--bg);
+	}
+
+	::ng-deep .leaflet-control-attribution {
+		background: var(--card);
+		color: var(--muted);
+	}
+
+	::ng-deep .leaflet-control-attribution a {
+		color: var(--muted);
+	}
+}
+
+:host ::ng-deep .member-marker {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 12px 12px 12px 3px;
+	background: var(--pastel-blue);
+	border: 1.5px solid var(--line);
+
+	span {
+		color: var(--on-accent);
+		font-weight: 700;
+		font-size: 13px;
+		font-family: var(--font-mono);
+	}
+
+	&.member-marker--me {
+		background: var(--lime);
+	}
+}
+
+.hint {
+	padding: 0 16px 16px;
+	color: var(--muted);
+	font-size: 0.85em;
+}
+
+.sos-button {
+	margin: 8px 16px 0;
+	--min-height: 64px;
+	--box-shadow: 4px 4px 0 var(--danger);
+	font-size: 1.05em;
+}

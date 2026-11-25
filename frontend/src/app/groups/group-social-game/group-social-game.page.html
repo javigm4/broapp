@@ -1,0 +1,175 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ modeTitle }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button class="header-icon-button" (click)="toggleRules()">
+        <ion-icon slot="icon-only" name="help-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <!-- Rules manual -->
+  <div class="rules-card" *ngIf="showRules && !loading">
+    <p class="section-label">Cómo se juega</p>
+
+    <ng-container *ngIf="mode === 'impostor'">
+      <p><strong>Roles.</strong> Uno o varios jugadores son <em>Impostores</em> (secreto), el resto son <em>Tripulantes</em>.</p>
+      <p><strong>Noche.</strong> Los impostores eligen en secreto a quién "eliminar". Si hay varios impostores, gana la mayoría de sus votos.</p>
+      <p><strong>Día.</strong> Se revela quién ha desaparecido esta noche (pero no quién lo hizo). Todo el grupo discute en voz alta quién creen que es el impostor.</p>
+      <p><strong>Votación.</strong> Cada uno vota (o se abstiene) a quién expulsar. Al expulsado se le revela el rol.</p>
+      <p><strong>Ganar.</strong> Los tripulantes ganan si expulsan a todos los impostores. Los impostores ganan si llegan a ser tantos (o más) que los tripulantes vivos.</p>
+    </ng-container>
+
+    <ng-container *ngIf="mode === 'werewolf'">
+      <p><strong>Roles.</strong> Uno o varios jugadores son <em>Lobos</em> (secreto), el resto son <em>Aldeanos</em>.</p>
+      <p><strong>Noche.</strong> Los lobos eligen en secreto a quién devorar. Si hay varios lobos, gana la mayoría de sus votos.</p>
+      <p><strong>Día.</strong> Se anuncia quién ha desaparecido esta noche (pero no quién fue). El pueblo discute en voz alta a quién sospecha.</p>
+      <p><strong>Votación.</strong> Cada uno vota (o se abstiene) a quién linchar. Al linchado se le revela el rol.</p>
+      <p><strong>Ganar.</strong> Los aldeanos ganan si eliminan a todos los lobos. Los lobos ganan si llegan a ser tantos (o más) que los aldeanos vivos.</p>
+    </ng-container>
+
+    <p class="rules-note">Jugadlo hablando en persona o por videollamada — la app solo gestiona roles, noche y votos en secreto.</p>
+  </div>
+
+  <!-- No game yet -->
+  <div class="empty-state" *ngIf="!loading && !game">
+    <p class="empty-text">No hay ninguna partida de {{ modeTitle }} en marcha.</p>
+    <ion-button expand="block" [disabled]="busy" (click)="createGame()">Crear partida</ion-button>
+  </div>
+
+  <ng-container *ngIf="!loading && game">
+    <!-- Lobby -->
+    <div class="phase-block" *ngIf="game.status === 'lobby'">
+      <p class="section-label">Sala de espera · {{ game.players.length }} jugador(es)</p>
+      <div class="player-list">
+        <div class="player-row" *ngFor="let p of game.players">
+          <div class="avatar" [style.background-image]="p.avatar_url ? 'url(' + p.avatar_url + ')' : null">
+            <span *ngIf="!p.avatar_url">{{ initials(p.name) }}</span>
+          </div>
+          <span>{{ p.name }}</span>
+        </div>
+      </div>
+
+      <ion-button expand="block" *ngIf="!isInLobby" [disabled]="busy" (click)="joinGame()">Unirme</ion-button>
+      <ion-button expand="block" fill="outline" *ngIf="isInLobby" [disabled]="busy" (click)="leaveGame()">Salir de la sala</ion-button>
+      <ion-button expand="block" *ngIf="isInLobby" [disabled]="busy || game.players.length < 4" (click)="startGame()">
+        Empezar partida
+      </ion-button>
+      <p class="hint-text" *ngIf="game.players.length < 4">Necesitáis al menos 4 jugadores para empezar.</p>
+    </div>
+
+    <!-- Night -->
+    <div class="phase-block" *ngIf="game.status === 'night'">
+      <p class="section-label">Noche {{ game.day_number }}</p>
+
+      <div *ngIf="me?.needs_night_action">
+        <p class="phase-hint">Elige a quién {{ mode === 'werewolf' ? 'devorar' : 'eliminar' }} esta noche:</p>
+        <div class="target-list">
+          <button
+            *ngFor="let p of otherAlivePlayers"
+            class="target-row"
+            [class.selected]="selectedTarget === p.user_id"
+            (click)="selectTarget(p.user_id)"
+          >
+            <div class="avatar" [style.background-image]="p.avatar_url ? 'url(' + p.avatar_url + ')' : null">
+              <span *ngIf="!p.avatar_url">{{ initials(p.name) }}</span>
+            </div>
+            <span>{{ p.name }}</span>
+          </button>
+        </div>
+        <ion-button expand="block" [disabled]="busy" (click)="submitNightAction()">Confirmar</ion-button>
+      </div>
+
+      <div class="waiting-block" *ngIf="!me?.needs_night_action">
+        <ion-spinner></ion-spinner>
+        <p *ngIf="me?.alive">Es de noche. {{ mode === 'werewolf' ? 'Los lobos están' : 'El impostor está' }} decidiendo...</p>
+        <p *ngIf="!me?.alive">Estás eliminado, pero puedes seguir mirando la partida.</p>
+        <p class="progress-text">{{ game.acted_count }} / {{ game.required_count }} han decidido</p>
+        <ion-button fill="clear" size="small" [disabled]="busy" (click)="advance()">Forzar avance</ion-button>
+      </div>
+    </div>
+
+    <!-- Day discussion -->
+    <div class="phase-block" *ngIf="game.status === 'day_discussion'">
+      <p class="section-label">Día {{ game.day_number }}</p>
+      <p class="reveal-text" *ngIf="game.last_death">
+        Esta noche ha desaparecido <strong>{{ game.last_death.name }}</strong>.
+      </p>
+      <p class="reveal-text" *ngIf="!game.last_death">Esta noche no ha desaparecido nadie.</p>
+
+      <p class="phase-hint">Discutid en voz alta quién creéis que es {{ game.evil_label.toLowerCase() }}.</p>
+
+      <div class="player-list">
+        <div class="player-row" *ngFor="let p of game.players" [class.dead]="!p.alive">
+          <div class="avatar" [style.background-image]="p.avatar_url ? 'url(' + p.avatar_url + ')' : null">
+            <span *ngIf="!p.avatar_url">{{ initials(p.name) }}</span>
+          </div>
+          <span>{{ p.name }}</span>
+          <ion-icon *ngIf="!p.alive" name="skull-outline"></ion-icon>
+        </div>
+      </div>
+
+      <ion-button expand="block" [disabled]="busy" (click)="advance()">Pasar a votación</ion-button>
+    </div>
+
+    <!-- Day vote -->
+    <div class="phase-block" *ngIf="game.status === 'day_vote'">
+      <p class="section-label">Votación · Día {{ game.day_number }}</p>
+
+      <div *ngIf="me?.alive && !me?.has_voted">
+        <p class="phase-hint">Vota a quién expulsar (o no votes a nadie):</p>
+        <div class="target-list">
+          <button
+            *ngFor="let p of otherAlivePlayers"
+            class="target-row"
+            [class.selected]="selectedTarget === p.user_id"
+            (click)="selectTarget(p.user_id)"
+          >
+            <div class="avatar" [style.background-image]="p.avatar_url ? 'url(' + p.avatar_url + ')' : null">
+              <span *ngIf="!p.avatar_url">{{ initials(p.name) }}</span>
+            </div>
+            <span>{{ p.name }}</span>
+          </button>
+        </div>
+        <ion-button expand="block" [disabled]="busy" (click)="submitVote()">
+          {{ selectedTarget ? 'Votar' : 'Abstenerme' }}
+        </ion-button>
+      </div>
+
+      <div class="waiting-block" *ngIf="!me?.alive || me?.has_voted">
+        <ion-spinner></ion-spinner>
+        <p>Esperando a que todos voten...</p>
+        <p class="progress-text">{{ game.acted_count }} / {{ game.required_count }} han votado</p>
+        <ion-button fill="clear" size="small" [disabled]="busy" (click)="advance()">Forzar recuento</ion-button>
+      </div>
+    </div>
+
+    <!-- Finished -->
+    <div class="phase-block result-block" *ngIf="game.status === 'finished'">
+      <p class="winner-text">
+        🏆 Ganan {{ game.winner === game.evil_label.toLowerCase() ? game.evil_label + 's' : game.good_label + 's' }}
+      </p>
+
+      <div class="player-list">
+        <div class="player-row" *ngFor="let p of game.players" [class.dead]="!p.alive">
+          <div class="avatar" [style.background-image]="p.avatar_url ? 'url(' + p.avatar_url + ')' : null">
+            <span *ngIf="!p.avatar_url">{{ initials(p.name) }}</span>
+          </div>
+          <span>{{ p.name }}</span>
+          <span class="role-badge">{{ p.role }}</span>
+        </div>
+      </div>
+
+      <ion-button expand="block" [disabled]="busy" (click)="playAgain()">Jugar otra partida</ion-button>
+    </div>
+  </ng-container>
+</ion-content>

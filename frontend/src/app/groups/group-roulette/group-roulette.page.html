@@ -1,0 +1,245 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="sub-header">
+    <p class="sub-header-kicker">Ruleta · {{ karmaPoints }} karma</p>
+    <h1 class="sub-header-title">Europea · single zero</h1>
+  </div>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <div class="history-strip" *ngIf="!loading && history.length">
+    <span
+      class="history-pip"
+      *ngFor="let h of history; let i = index"
+      [class.red]="h.color === 'red'"
+      [class.black]="h.color === 'black'"
+      [class.green]="h.color === 'green'"
+      [class.newest]="i === 0"
+    >{{ h.number }}</span>
+  </div>
+
+  <div class="wheel-stage" *ngIf="!loading">
+    <div class="no-more-overlay" *ngIf="showNoMore">¡No va más!</div>
+    <div class="wheel-tilt">
+    <svg viewBox="0 0 300 300" class="wheel-svg">
+      <defs>
+        <radialGradient id="woodGradient" cx="45%" cy="40%" r="65%">
+          <stop offset="0%" stop-color="#8a5a34" />
+          <stop offset="55%" stop-color="#5c3a20" />
+          <stop offset="100%" stop-color="#3a2412" />
+        </radialGradient>
+        <radialGradient id="trackGradient" cx="45%" cy="35%" r="70%">
+          <stop offset="0%" stop-color="#e8e4d8" />
+          <stop offset="60%" stop-color="#a39e93" />
+          <stop offset="100%" stop-color="#6b6660" />
+        </radialGradient>
+        <radialGradient id="hubGradient" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#f2d67c" />
+          <stop offset="55%" stop-color="#b5872e" />
+          <stop offset="100%" stop-color="#5c4415" />
+        </radialGradient>
+        <radialGradient id="ballGradient" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="60%" stop-color="#e8e4d8" />
+          <stop offset="100%" stop-color="#a39e93" />
+        </radialGradient>
+      </defs>
+
+      <!-- Static bowl: wood rim + metal ball track + deflectors, none of this rotates -->
+      <circle cx="150" cy="150" r="146" fill="url(#woodGradient)" class="wood-rim"></circle>
+      <circle cx="150" cy="150" r="130" fill="url(#trackGradient)" class="ball-track"></circle>
+      <circle cx="150" cy="150" r="108" class="track-inner-edge"></circle>
+      <g *ngFor="let d of deflectors" [attr.transform]="'translate(' + d.x + ',' + d.y + ') rotate(' + d.rotation + ')'">
+        <polygon points="-4,6 0,-7 4,6" class="deflector"></polygon>
+      </g>
+
+      <!-- Rotating pocket wheel -->
+      <g [attr.transform]="'rotate(' + wheelRotation + ' 150 150)'">
+        <circle cx="150" cy="150" r="105" class="wedge-backing"></circle>
+        <path *ngFor="let w of wedges" [attr.d]="w.d" [class]="'wedge wedge-' + w.color"></path>
+        <text
+          *ngFor="let w of wedges"
+          [attr.x]="w.labelX"
+          [attr.y]="w.labelY"
+          [attr.transform]="'rotate(' + w.labelRotation + ' ' + w.labelX + ' ' + w.labelY + ')'"
+          class="wedge-label"
+        >{{ w.number }}</text>
+        <circle cx="150" cy="150" r="26" fill="url(#hubGradient)" class="wheel-hub"></circle>
+        <g *ngFor="let s of [0,1,2,3,4,5]" [attr.transform]="'rotate(' + (s * 60) + ' 150 150)'">
+          <rect x="148" y="126" width="4" height="24" class="hub-spoke"></rect>
+        </g>
+      </g>
+
+      <!-- Ball: independent spin, drawn last so it's always on top -->
+      <circle [attr.cx]="ballX" [attr.cy]="ballY" r="5.5" fill="url(#ballGradient)" class="ball"></circle>
+    </svg>
+    </div>
+  </div>
+
+  <ng-template #chipStack let-amount="amount" let-key="key">
+    <span class="chip-stack" *ngIf="amount" [class.pop]="lastBetKey === key" (click)="removeBet($event, key)">
+      <span class="chip-shadow chip-shadow-2"></span>
+      <span class="chip-shadow chip-shadow-1"></span>
+      <span class="chip-face" [class]="chipTier(amount)">{{ amount }}</span>
+    </span>
+  </ng-template>
+
+  <div class="table-scroll" *ngIf="!loading">
+    <div class="felt-table">
+      <div class="grid-wrap">
+        <button
+          class="cell zero-cell"
+          [class.has-bet]="straightBets[0]"
+          [class.winner]="isWinningNumber(0)"
+          [disabled]="spinning"
+          (click)="addStraightBet(0)"
+        >
+          0
+          <ng-container *ngTemplateOutlet="chipStack; context: { amount: straightBets[0], key: 'straight:0' }"></ng-container>
+        </button>
+
+        <div class="number-rows">
+          <div class="number-row" *ngFor="let row of gridRows; let r = index">
+            <button
+              *ngFor="let n of row; let c = index"
+              class="cell number-cell"
+              [class.red]="isRed(n)"
+              [class.black]="!isRed(n)"
+              [class.winner]="isWinningNumber(n)"
+              [disabled]="spinning"
+              (click)="onNumberCellClick($event, r, c)"
+            >
+              {{ n }}
+              <ng-container *ngTemplateOutlet="chipStack; context: { amount: straightBets[n], key: 'straight:' + n }"></ng-container>
+            </button>
+          </div>
+
+          <ng-container *ngFor="let spot of splitSpots">
+            <span
+              *ngIf="splitBets[spot.key]"
+              class="split-spot"
+              [style.left.px]="spot.left"
+              [style.top.px]="spot.top"
+              [class.winner]="isWinningSplit(spot.key)"
+            >
+              <ng-container *ngTemplateOutlet="chipStack; context: { amount: splitBets[spot.key], key: 'split:' + spot.key }"></ng-container>
+            </span>
+          </ng-container>
+        </div>
+
+        <div class="column-bets">
+          <button class="cell col-cell" [class.winner]="isWinningOutside('col3')" [disabled]="spinning" (click)="addOutsideBet('col3')">
+            2 a 1
+            <ng-container *ngTemplateOutlet="chipStack; context: { amount: outsideBetAmounts.col3, key: 'outside:col3' }"></ng-container>
+          </button>
+          <button class="cell col-cell" [class.winner]="isWinningOutside('col2')" [disabled]="spinning" (click)="addOutsideBet('col2')">
+            2 a 1
+            <ng-container *ngTemplateOutlet="chipStack; context: { amount: outsideBetAmounts.col2, key: 'outside:col2' }"></ng-container>
+          </button>
+          <button class="cell col-cell" [class.winner]="isWinningOutside('col1')" [disabled]="spinning" (click)="addOutsideBet('col1')">
+            2 a 1
+            <ng-container *ngTemplateOutlet="chipStack; context: { amount: outsideBetAmounts.col1, key: 'outside:col1' }"></ng-container>
+          </button>
+        </div>
+      </div>
+
+      <div class="dozens-row">
+        <button class="cell dozen-cell" [class.winner]="isWinningOutside('dozen1')" [disabled]="spinning" (click)="addOutsideBet('dozen1')">
+          1ª docena
+          <ng-container *ngTemplateOutlet="chipStack; context: { amount: outsideBetAmounts.dozen1, key: 'outside:dozen1' }"></ng-container>
+        </button>
+        <button class="cell dozen-cell" [class.winner]="isWinningOutside('dozen2')" [disabled]="spinning" (click)="addOutsideBet('dozen2')">
+          2ª docena
+          <ng-container *ngTemplateOutlet="chipStack; context: { amount: outsideBetAmounts.dozen2, key: 'outside:dozen2' }"></ng-container>
+        </button>
+        <button class="cell dozen-cell" [class.winner]="isWinningOutside('dozen3')" [disabled]="spinning" (click)="addOutsideBet('dozen3')">
+          3ª docena
+          <ng-container *ngTemplateOutlet="chipStack; context: { amount: outsideBetAmounts.dozen3, key: 'outside:dozen3' }"></ng-container>
+        </button>
+      </div>
+
+      <div class="outside-row">
+        <button class="cell outside-cell" [class.winner]="isWinningOutside('low')" [disabled]="spinning" (click)="addOutsideBet('low')">
+          1 a 18
+          <ng-container *ngTemplateOutlet="chipStack; context: { amount: outsideBetAmounts.low, key: 'outside:low' }"></ng-container>
+        </button>
+        <button class="cell outside-cell" [class.winner]="isWinningOutside('even')" [disabled]="spinning" (click)="addOutsideBet('even')">
+          Par
+          <ng-container *ngTemplateOutlet="chipStack; context: { amount: outsideBetAmounts.even, key: 'outside:even' }"></ng-container>
+        </button>
+        <button class="cell outside-cell red" [class.winner]="isWinningOutside('red')" [disabled]="spinning" (click)="addOutsideBet('red')">
+          Rojo
+          <ng-container *ngTemplateOutlet="chipStack; context: { amount: outsideBetAmounts.red, key: 'outside:red' }"></ng-container>
+        </button>
+        <button class="cell outside-cell black" [class.winner]="isWinningOutside('black')" [disabled]="spinning" (click)="addOutsideBet('black')">
+          Negro
+          <ng-container *ngTemplateOutlet="chipStack; context: { amount: outsideBetAmounts.black, key: 'outside:black' }"></ng-container>
+        </button>
+        <button class="cell outside-cell" [class.winner]="isWinningOutside('odd')" [disabled]="spinning" (click)="addOutsideBet('odd')">
+          Impar
+          <ng-container *ngTemplateOutlet="chipStack; context: { amount: outsideBetAmounts.odd, key: 'outside:odd' }"></ng-container>
+        </button>
+        <button class="cell outside-cell" [class.winner]="isWinningOutside('high')" [disabled]="spinning" (click)="addOutsideBet('high')">
+          19 a 36
+          <ng-container *ngTemplateOutlet="chipStack; context: { amount: outsideBetAmounts.high, key: 'outside:high' }"></ng-container>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-panel" *ngIf="!loading">
+    <div class="chip-row">
+      <button
+        *ngFor="let value of chipValues"
+        class="chip-btn"
+        [class.selected]="chip === value"
+        [disabled]="spinning"
+        (click)="selectChip(value)"
+      >{{ value }}</button>
+    </div>
+
+    <div class="total-row">
+      <span>Total apostado: <strong>{{ totalWagered }}</strong> karma</span>
+      <div class="total-row-actions">
+        <button class="clear-btn" [disabled]="!canUndo" (click)="undoLastBet()">Deshacer</button>
+        <button class="clear-btn" [disabled]="spinning" (click)="clearBets()">Limpiar</button>
+      </div>
+    </div>
+
+    <ion-button expand="block" [disabled]="!canSpin" (click)="spin()">
+      {{ spinning ? 'Girando...' : 'Girar' }}
+    </ion-button>
+  </div>
+
+  <div class="result-banner" *ngIf="result" [class.win-banner]="result.net > 0" [class.lose-banner]="result.net < 0">
+    <p class="outcome">
+      Sale el {{ result.result_number }}
+      <span [class.text-red]="resultColor === 'red'" [class.text-black]="resultColor === 'black'" [class.text-green]="resultColor === 'green'">
+        ({{ resultColor === 'red' ? 'rojo' : resultColor === 'black' ? 'negro' : 'verde' }})
+      </span>
+    </p>
+    <p class="net" [class.positive]="result.net > 0" [class.negative]="result.net < 0">
+      {{ result.net > 0 ? '+' : '' }}{{ result.net }} karma
+    </p>
+    <div class="bet-results">
+      <span *ngFor="let bet of result.bets" class="bet-result" [class.won]="bet.won">
+        {{ betLabelFor(bet) }}: {{ bet.won ? '+' + bet.payout : '−' + bet.amount }}
+      </span>
+    </div>
+    <ion-button expand="block" (click)="newRound()">Nueva ronda</ion-button>
+  </div>
+
+  <p class="hint-text">
+    Pleno (número exacto) paga 35 a 1. A caballo (entre dos números, toca el borde entre ellos) paga 17 a 1. Toca una ficha puesta para quitarla. Rojo/negro, par/impar y
+    1-18/19-36 pagan 1 a 1. Docenas y columnas pagan 2 a 1.
+  </p>
+</ion-content>

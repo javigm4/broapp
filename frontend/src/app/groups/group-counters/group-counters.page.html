@@ -1,0 +1,109 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/groups"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ groupName }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button *ngIf="isAdmin" class="header-icon-button" (click)="toggleCreateForm()">
+        <ion-icon [name]="showCreateForm ? 'close' : 'add'"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="counters-content">
+  <div class="create-form" *ngIf="showCreateForm">
+    <ion-item>
+      <ion-label position="stacked">Nombre del contador</ion-label>
+      <ion-input [(ngModel)]="newCounterName" placeholder="Ej. Cervezas, Multas de Diego..."></ion-input>
+    </ion-item>
+
+    <ion-segment [(ngModel)]="newCounterType">
+      <ion-segment-button value="group">
+        <ion-label>Grupal</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="individual">
+        <ion-label>Individual</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <ion-item *ngIf="newCounterType === 'individual'">
+      <ion-label>Sobre quién</ion-label>
+      <ion-select [(ngModel)]="newCounterSubjectId" placeholder="Elige un miembro">
+        <ion-select-option *ngFor="let member of members" [value]="member.id">
+          {{ member.pivot.nickname || member.name }}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item lines="none">
+      <ion-label>Es cuenta atrás</ion-label>
+      <ion-toggle slot="end" [(ngModel)]="newCounterIsCountdown"></ion-toggle>
+    </ion-item>
+
+    <ion-item *ngIf="newCounterIsCountdown">
+      <ion-label position="stacked">Fecha objetivo</ion-label>
+      <ion-input type="datetime-local" [(ngModel)]="newCounterTargetAt"></ion-input>
+    </ion-item>
+
+    <ion-button expand="block" [disabled]="creating || !newCounterName.trim()" (click)="createCounter()">
+      Crear contador
+    </ion-button>
+  </div>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+  </div>
+
+  <div *ngIf="!loading && !counters.length" class="ion-text-center ion-padding">
+    <p>Todavía no hay contadores en este grupo.</p>
+  </div>
+
+  <div class="counters-grid">
+    <div class="counter-card" [ngClass]="counter.type" *ngFor="let counter of counters">
+      <button *ngIf="canDelete(counter)" class="delete-btn" (click)="deleteCounter(counter)">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+
+      <div class="counter-heading">
+        <p class="counter-name">{{ counter.name }}</p>
+        <p class="counter-kind">{{ counter.type === 'individual' ? 'Individual' : 'Grupo' }}</p>
+      </div>
+
+      <div class="sticker streak-badge" *ngIf="counter.streak > 0">racha · {{ counter.streak }} días</div>
+      <p class="counter-subject" *ngIf="counter.type === 'individual' && counter.subject">
+        {{ counter.subject.nickname || counter.subject.name }}
+      </p>
+
+      <ng-container *ngIf="!counter.target_at; else countdown">
+        <p class="counter-value">{{ counter.total }}</p>
+
+        <div class="counter-buttons">
+          <ion-button class="counter-decrement" fill="outline" size="small" [disabled]="updatingCounterIds.has(counter.id)" (click)="addEntry(counter, -1)">
+            <ion-icon name="remove" slot="icon-only"></ion-icon>
+          </ion-button>
+          <ion-button class="counter-increment" size="small" [disabled]="updatingCounterIds.has(counter.id)" (click)="addEntry(counter, 1)">
+            <ion-spinner *ngIf="updatingCounterIds.has(counter.id)" name="crescent"></ion-spinner>
+            <ion-icon *ngIf="!updatingCounterIds.has(counter.id)" name="add" slot="start"></ion-icon>
+            {{ updatingCounterIds.has(counter.id) ? 'cargando' : 'sumar una' }}
+          </ion-button>
+        </div>
+
+        <a
+          class="ranking-link"
+          *ngIf="counter.type === 'group'"
+          [routerLink]="[counter.id, 'ranking']"
+          [queryParams]="{ name: counter.name }"
+        >
+          Ver ranking
+        </a>
+      </ng-container>
+
+      <ng-template #countdown>
+        <p class="counter-value countdown-value">{{ remainingLabel(counter) }}</p>
+        <p class="counter-kind">{{ counter.target_at | date: 'EEE d MMM, HH:mm' }}</p>
+      </ng-template>
+    </div>
+  </div>
+</ion-content>
