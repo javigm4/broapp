@@ -31,7 +31,7 @@ export class GroupGamesPage {
     { label: 'Ahorcado', icon: 'text-outline', route: 'hangman', tile: 'orange', subtitle: '2 karma por palabra', category: 'juegos' },
     { label: 'Memoria', icon: 'grid-outline', route: 'memory', tile: 'violet', subtitle: '2 karma por ronda · 3 vidas', category: 'juegos' },
     {
-      label: 'Flappy Bird',
+      label: 'Pájaro Saltarín',
       icon: 'images-outline',
       route: 'flappy',
       tile: 'blue',
@@ -39,7 +39,7 @@ export class GroupGamesPage {
       category: 'juegos',
     },
     {
-      label: 'Space Invaders',
+      label: 'Invasores',
       icon: 'rocket-outline',
       route: 'space-invaders',
       tile: 'pink',
